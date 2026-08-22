@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Volunteer Check-In · PetBridge</title><link rel="stylesheet" href="/styles.css"></head>
+<body><div class="shell intake-shell">
+  <header class="top"><a class="brand" href="/"><div class="mark">PB</div><div><h1>PetBridge</h1><p>Volunteer check-in</p></div></a><a class="button light" href="/">Staff dashboard</a></header>
+  <section class="panel pet-context"><div class="pet-photo">🐕</div><div><strong>Checking in: Biscuit</strong><span>Animal ID A0056702800</span></div></section>
+  <main class="panel form-card" id="form-card">
+    <div class="intro"><h2>Tell us how today went</h2><p>This takes about two minutes. Staff will review your check-in before anything is added to Biscuit's record.</p></div>
+    <form id="intake-form">
+      <input type="hidden" name="petName" value="Biscuit"><input type="hidden" name="petId" value="A0056702800"><input type="hidden" name="occurredAt">
+      <section class="question"><p class="q-title"><span>1.</span>Your name <b class="required">Required</b></p><input type="text" name="volunteerName" autocomplete="name" placeholder="First and last name" required></section>
+      <section class="question"><p class="q-title"><span>2.</span>What did you do today? <b class="required">Required</b></p><div class="choices">
+        <label class="choice"><input type="radio" name="activityType" value="Walk" required><span>Walk</span></label><label class="choice"><input type="radio" name="activityType" value="Play & Enrichment"><span>Play &amp; Enrichment</span></label><label class="choice"><input type="radio" name="activityType" value="Grooming"><span>Grooming</span></label><label class="choice"><input type="radio" name="activityType" value="Training"><span>Training</span></label><label class="choice"><input type="radio" name="activityType" value="Just fed"><span>Just fed</span></label><label class="choice"><input type="radio" name="activityType" value="Other"><span>Other</span></label>
+      </div></section>
+      <section class="question"><p class="q-title"><span>3.</span>How would you rate today overall? <b class="required">Required</b></p><div class="choices four">
+        <label class="choice"><input type="radio" name="overallRating" value="Great" required><span>🙂 Great</span></label><label class="choice"><input type="radio" name="overallRating" value="Okay"><span>😐 Okay</span></label><label class="choice"><input type="radio" name="overallRating" value="Some concerns"><span>😟 Some concerns</span></label><label class="choice"><input type="radio" name="overallRating" value="Urgent"><span>🚨 Urgent</span></label>
+      </div></section>
+      <section class="question"><p class="q-title"><span>4.</span>Energy level <b class="required">Required</b></p><div class="choices"><label class="choice"><input type="radio" name="energy" value="Low" required><span>Low</span></label><label class="choice"><input type="radio" name="energy" value="Normal"><span>Normal</span></label><label class="choice"><input type="radio" name="energy" value="High"><span>High</span></label></div></section>
+      <section class="question"><p class="q-title"><span>5.</span>Anything else staff should know?</p><textarea name="additionalNotes" placeholder="Optional notes about today's visit"></textarea></section>
+      <section id="concern-section" class="concern-section" hidden>
+        <section class="question"><p class="q-title"><span>6.</span>What did you notice?</p>
+          <div class="check-group"><strong>Physical</strong><div class="checks">
+            <label class="check"><input type="checkbox" name="concerns" value="Limping / favoring a leg">Limping / favoring a leg</label><label class="check"><input type="checkbox" name="concerns" value="Wound, cut, or scrape">Wound, cut, or scrape</label><label class="check"><input type="checkbox" name="concerns" value="Swelling">Swelling</label><label class="check"><input type="checkbox" name="concerns" value="Discharge (eyes/nose/ears)">Discharge (eyes/nose/ears)</label><label class="check"><input type="checkbox" name="concerns" value="Vomiting or diarrhea">Vomiting or diarrhea</label><label class="check"><input type="checkbox" name="concerns" value="Excessive scratching or hair loss">Excessive scratching or hair loss</label><label class="check"><input type="checkbox" name="concerns" value="Difficulty breathing">Difficulty breathing</label><label class="check"><input type="checkbox" name="concerns" value="Refused food/water">Refused food/water</label>
+          </div></div><div class="check-group"><strong>Behavioral</strong><div class="checks">
+            <label class="check"><input type="checkbox" name="concerns" value="Growled or snapped">Growled or snapped</label><label class="check"><input type="checkbox" name="concerns" value="Seemed fearful or hid">Seemed fearful or hid</label><label class="check"><input type="checkbox" name="concerns" value="Excessive barking/vocalizing">Excessive barking/vocalizing</label><label class="check"><input type="checkbox" name="concerns" value="Aggressive toward other animals">Aggressive toward other animals</label><label class="check"><input type="checkbox" name="concerns" value="Aggressive toward people">Aggressive toward people</label><label class="check"><input type="checkbox" name="concerns" value="Very low energy / unresponsive">Very low energy / unresponsive</label>
+          </div></div><div class="check-group"><strong>Other</strong><input class="field" type="text" name="otherConcern" placeholder="Something else you noticed"></div>
+        </section>
+        <section class="question"><p class="q-title"><span>7.</span>Describe what happened</p><p class="hint">Required if you select anything above.</p><textarea name="concernDescription" placeholder="What happened, when, and what you observed"></textarea></section>
+        <section class="question"><p class="q-title"><span>8.</span>Does this need a vet to look today? <b class="required">Required</b></p><div class="choices"><label class="choice"><input type="radio" name="vetTiming" value="Yes, urgent"><span>Yes, urgent</span></label><label class="choice"><input type="radio" name="vetTiming" value="Can wait"><span>Can wait</span></label><label class="choice"><input type="radio" name="vetTiming" value="Not sure"><span>Not sure</span></label></div></section>
+      </section>
+      <div class="submit-row"><span id="form-error" class="form-error"></span><button class="green" type="submit">Submit check-in</button></div>
+    </form>
+  </main>
+</div><script src="/intake.js"></script></body></html>

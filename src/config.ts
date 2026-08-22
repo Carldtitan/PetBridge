@@ -1,0 +1,24 @@
+import "dotenv/config";
+
+function required(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`Missing ${name} in the root .env file.`);
+  return value;
+}
+
+export const config = {
+  port: Number(process.env.PORT ?? 4111),
+  anthropicKey: required("ANTHROPIC_API_KEY"),
+  computerModel: process.env.COMPUTER_MODEL?.trim() || "claude-sonnet-5",
+  cloneUrl: required("CLONE_URL"),
+  cloneUsername: required("CLONE_USERNAME"),
+  clonePassword: required("CLONE_PASSWORD"),
+  gatewayUrl: required("ARCADE_GATEWAY_URL"),
+  arcadeKey: required("ARCADE_API_KEY"),
+  arcadeUserId: required("ARCADE_USER_ID"),
+  slackChannel: process.env.SLACK_CHANNEL?.trim() || "shelter-ops",
+  headless: process.env.COMPUTER_HEADLESS === "true",
+  maxComputerSteps: Number(process.env.COMPUTER_MAX_STEPS ?? 36),
+};
+
+export const callbackUrl = `http://127.0.0.1:${config.port}/oauth/callback`;
