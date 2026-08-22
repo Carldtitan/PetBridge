@@ -52,6 +52,7 @@ function sourceFor(entry: CacheEntry, mode: PetRecordSource["mode"], warning?: s
     demo: config.petPointDemoMode,
     mode,
     fetchedAt: entry.fetchedAt,
+    freshUntil: new Date(fetchedMs + config.petPointCacheTtlMs).toISOString(),
     ageMs: Math.max(0, Date.now() - fetchedMs),
     nextRefreshAt: new Date(fetchedMs + config.petPointRefreshIntervalMs).toISOString(),
     warning,

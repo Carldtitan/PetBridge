@@ -54,6 +54,7 @@ export type PetRecordSource = {
   demo: boolean;
   mode: "live" | "cache" | "stale_cache";
   fetchedAt: string;
+  freshUntil: string;
   ageMs: number;
   nextRefreshAt: string;
   warning?: string;

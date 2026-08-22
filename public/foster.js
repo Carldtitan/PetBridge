@@ -7,6 +7,7 @@ const messages = byId("messages");
 const sourceState = byId("source-state");
 const sourceTitle = byId("source-title");
 const sourceDot = byId("source-dot");
+const mobileSource = byId("chat-source-mobile");
 const chatPet = byId("chat-pet");
 const conversations = new Map();
 let busy = false;
@@ -35,17 +36,33 @@ function relativeTime(timestamp) {
   return `${hours} hour${hours === 1 ? "" : "s"} ago`;
 }
 
+function effectiveMode(source) {
+  if ((source.mode === "live" || source.mode === "cache") && source.freshUntil && Date.now() >= new Date(source.freshUntil).getTime()) return "stale_cache";
+  return source.mode;
+}
+
+function sourceLabel(source, compact = false) {
+  const product = source.demo ? "PetPoint demo" : "PetPoint";
+  const mode = effectiveMode(source);
+  if (mode === "live") return compact ? `${product} checked live ${relativeTime(source.fetchedAt)}` : `Checked live ${relativeTime(source.fetchedAt)}`;
+  if (mode === "cache") return compact ? `${product} cache · ${relativeTime(source.fetchedAt)}` : `Current cache · checked ${relativeTime(source.fetchedAt)}`;
+  return compact ? `${product} needs refresh · ${relativeTime(source.fetchedAt)}` : `Needs refresh · checked ${relativeTime(source.fetchedAt)}`;
+}
+
 function renderSource(source) {
   sourceTitle.textContent = demoMode || source?.demo ? "PetPoint demo record" : "PetPoint record";
   sourceDot.className = "source-dot";
+  mobileSource.className = "chat-source-mobile";
   if (!source) {
     sourceState.textContent = "Not checked yet";
+    mobileSource.textContent = `${demoMode ? "PetPoint demo" : "PetPoint"} not checked`;
     return;
   }
-  if (source.mode === "live") sourceState.textContent = `Checked live ${relativeTime(source.fetchedAt)}`;
-  else if (source.mode === "cache") sourceState.textContent = `Current cache · checked ${relativeTime(source.fetchedAt)}`;
-  else sourceState.textContent = `Older copy · checked ${relativeTime(source.fetchedAt)}`;
-  sourceDot.classList.add(source.mode === "stale_cache" ? "warn" : "ready");
+  const mode = effectiveMode(source);
+  sourceState.textContent = sourceLabel(source);
+  mobileSource.textContent = sourceLabel(source, true);
+  sourceDot.classList.add(mode === "stale_cache" ? "warn" : "ready");
+  mobileSource.classList.add(mode === "stale_cache" ? "warn" : "ready");
 }
 
 function updateSource(source) {
@@ -57,6 +74,8 @@ function showSourceCheck() {
   currentSource = null;
   sourceState.textContent = "Checking record freshness…";
   sourceDot.className = "source-dot working";
+  mobileSource.className = "chat-source-mobile working";
+  mobileSource.textContent = `Checking ${demoMode ? "PetPoint demo" : "PetPoint"}…`;
 }
 
 function appendMessage(role, content, meta = {}) {
@@ -98,9 +117,8 @@ function appendMessage(role, content, meta = {}) {
   if (meta.source) {
     const source = document.createElement("div");
     source.className = "answer-source";
-    const product = meta.source.demo ? "PetPoint demo" : "PetPoint";
-    const mode = meta.source.mode === "live" ? `Live ${product} check` : meta.source.mode === "cache" ? `Current ${product} cache` : `Stale ${product} fallback`;
-    source.textContent = `${mode} · ${relativeTime(meta.source.fetchedAt)}`;
+    source.petSource = meta.source;
+    renderAnswerSource(source, meta.source);
     body.append(source);
     if (meta.source.warning) {
       const warning = document.createElement("p");
@@ -114,6 +132,13 @@ function appendMessage(role, content, meta = {}) {
   messages.append(article);
   messages.scrollTo({ top: messages.scrollHeight, behavior: "smooth" });
   return article;
+}
+
+function renderAnswerSource(node, petSource) {
+  const product = petSource.demo ? "PetPoint demo" : "PetPoint";
+  const mode = effectiveMode(petSource);
+  const label = mode === "live" ? `Live ${product} check` : mode === "cache" ? `Current ${product} cache` : `${product} check due for refresh`;
+  node.textContent = `${label} · ${relativeTime(petSource.fetchedAt)}`;
 }
 
 function appendThinking() {
@@ -158,6 +183,7 @@ async function ask(text) {
   const cleanQuestion = text.trim();
   const history = (conversations.get(pet.petId) || []).slice(-8).map(({ role, content }) => ({ role, content }));
   const thread = conversations.get(pet.petId) || [];
+  if (thread.length === 0) messages.replaceChildren();
   thread.push({ role: "user", content: cleanQuestion });
   conversations.set(pet.petId, thread);
   appendMessage("user", cleanQuestion);
@@ -183,6 +209,8 @@ async function ask(text) {
     thinking.remove();
     sourceState.textContent = "Record check failed — try again";
     sourceDot.className = "source-dot warn";
+    mobileSource.className = "chat-source-mobile warn";
+    mobileSource.textContent = "PetPoint check failed — try again";
     appendMessage("assistant", `${error.message} Please try again, or contact your foster coordinator if the question is time-sensitive.`, { escalation: "shelter", escalationReason: "The shelter record could not be checked." });
   } finally {
     setBusy(false);
@@ -208,6 +236,8 @@ async function refreshRecord() {
   } catch (error) {
     sourceDot.className = "source-dot warn";
     sourceState.textContent = "Check failed — try again";
+    mobileSource.className = "chat-source-mobile warn";
+    mobileSource.textContent = "PetPoint check failed — try again";
     toast(error.message);
   } finally {
     setBusy(false);
@@ -246,7 +276,7 @@ petSelect.addEventListener("change", () => {
   setBusy(false);
   resetConversation();
   if (selectedPet() && window.matchMedia("(max-width: 720px)").matches) {
-    window.setTimeout(() => document.querySelector(".chat-surface").scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    window.setTimeout(() => document.querySelector(".chat-surface").scrollIntoView({ behavior: "auto", block: "start" }), 80);
   } else {
     question.focus();
   }
@@ -275,4 +305,7 @@ document.querySelectorAll("[data-question]").forEach((button) => button.addEvent
 void loadPets();
 window.setInterval(() => {
   if (currentSource) renderSource(currentSource);
+  document.querySelectorAll(".answer-source").forEach((node) => {
+    if (node.petSource) renderAnswerSource(node, node.petSource);
+  });
 }, 15_000);

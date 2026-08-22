@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-22T23:35:58Z",
+  "title": "Design System: PetConnect",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Desk Ink",
+        "canonical": "#17221b",
+        "tonalRamp": ["oklch(15% 0.021 156.6)", "oklch(27% 0.021 156.6)", "oklch(39% 0.021 156.6)", "oklch(51% 0.021 156.6)", "oklch(63% 0.021 156.6)", "oklch(75% 0.021 156.6)", "oklch(87% 0.021 156.6)", "oklch(95% 0.021 156.6)"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Record Gray-Green",
+        "canonical": "#67736b",
+        "tonalRamp": ["oklch(15% 0.019 156.5)", "oklch(27% 0.019 156.5)", "oklch(39% 0.019 156.5)", "oklch(51% 0.019 156.5)", "oklch(63% 0.019 156.5)", "oklch(75% 0.019 156.5)", "oklch(87% 0.019 156.5)", "oklch(95% 0.019 156.5)"]
+      },
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#f4f1e8",
+        "tonalRamp": ["oklch(15% 0.012 91.5)", "oklch(27% 0.012 91.5)", "oklch(39% 0.012 91.5)", "oklch(51% 0.012 91.5)", "oklch(63% 0.012 91.5)", "oklch(75% 0.012 91.5)", "oklch(87% 0.012 91.5)", "oklch(95% 0.012 91.5)"]
+      },
+      "care-canvas": {
+        "role": "neutral",
+        "displayName": "Care Canvas",
+        "canonical": "#ebe7db",
+        "tonalRamp": ["oklch(15% 0.017 91.6)", "oklch(27% 0.017 91.6)", "oklch(39% 0.017 91.6)", "oklch(51% 0.017 91.6)", "oklch(63% 0.017 91.6)", "oklch(75% 0.017 91.6)", "oklch(87% 0.017 91.6)", "oklch(95% 0.017 91.6)"]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Cream Card",
+        "canonical": "#fffdf8",
+        "tonalRamp": ["oklch(15% 0.007 88.6)", "oklch(27% 0.007 88.6)", "oklch(39% 0.007 88.6)", "oklch(51% 0.007 88.6)", "oklch(63% 0.007 88.6)", "oklch(75% 0.007 88.6)", "oklch(87% 0.007 88.6)", "oklch(95% 0.007 88.6)"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Warm Line",
+        "canonical": "#ded9cd",
+        "tonalRamp": ["oklch(15% 0.017 88.0)", "oklch(27% 0.017 88.0)", "oklch(39% 0.017 88.0)", "oklch(51% 0.017 88.0)", "oklch(63% 0.017 88.0)", "oklch(75% 0.017 88.0)", "oklch(87% 0.017 88.0)", "oklch(95% 0.017 88.0)"]
+      },
+      "deep-green": {
+        "role": "primary",
+        "displayName": "Shelter Green",
+        "canonical": "#1d6b4a",
+        "tonalRamp": ["oklch(15% 0.092 160.9)", "oklch(27% 0.092 160.9)", "oklch(39% 0.092 160.9)", "oklch(51% 0.092 160.9)", "oklch(63% 0.092 160.9)", "oklch(75% 0.092 160.9)", "oklch(87% 0.092 160.9)", "oklch(95% 0.092 160.9)"]
+      },
+      "soft-green": {
+        "role": "secondary",
+        "displayName": "Soft Shelter Green",
+        "canonical": "#e2f1e8",
+        "tonalRamp": ["oklch(15% 0.020 159.7)", "oklch(27% 0.020 159.7)", "oklch(39% 0.020 159.7)", "oklch(51% 0.020 159.7)", "oklch(63% 0.020 159.7)", "oklch(75% 0.020 159.7)", "oklch(87% 0.020 159.7)", "oklch(95% 0.020 159.7)"]
+      },
+      "signal-lime": {
+        "role": "secondary",
+        "displayName": "Signal Lime",
+        "canonical": "#daf36d",
+        "tonalRamp": ["oklch(15% 0.161 118.5)", "oklch(27% 0.161 118.5)", "oklch(39% 0.161 118.5)", "oklch(51% 0.161 118.5)", "oklch(63% 0.161 118.5)", "oklch(75% 0.161 118.5)", "oklch(87% 0.161 118.5)", "oklch(95% 0.161 118.5)"]
+      },
+      "focus-olive": {
+        "role": "secondary",
+        "displayName": "Focus Olive",
+        "canonical": "#9bb827",
+        "tonalRamp": ["oklch(15% 0.164 120.9)", "oklch(27% 0.164 120.9)", "oklch(39% 0.164 120.9)", "oklch(51% 0.164 120.9)", "oklch(63% 0.164 120.9)", "oklch(75% 0.164 120.9)", "oklch(87% 0.164 120.9)", "oklch(95% 0.164 120.9)"]
+      },
+      "caution-orange": {
+        "role": "tertiary",
+        "displayName": "Caution Orange",
+        "canonical": "#b95d2c",
+        "tonalRamp": ["oklch(15% 0.134 46.2)", "oklch(27% 0.134 46.2)", "oklch(39% 0.134 46.2)", "oklch(51% 0.134 46.2)", "oklch(63% 0.134 46.2)", "oklch(75% 0.134 46.2)", "oklch(87% 0.134 46.2)", "oklch(95% 0.134 46.2)"]
+      },
+      "protective-red": {
+        "role": "tertiary",
+        "displayName": "Protective Red",
+        "canonical": "#a52d33",
+        "tonalRamp": ["oklch(15% 0.156 22.6)", "oklch(27% 0.156 22.6)", "oklch(39% 0.156 22.6)", "oklch(51% 0.156 22.6)", "oklch(63% 0.156 22.6)", "oklch(75% 0.156 22.6)", "oklch(87% 0.156 22.6)", "oklch(95% 0.156 22.6)"]
+      },
+      "soft-amber": {
+        "role": "tertiary",
+        "displayName": "Soft Amber",
+        "canonical": "#fff0df",
+        "tonalRamp": ["oklch(15% 0.028 71.0)", "oklch(27% 0.028 71.0)", "oklch(39% 0.028 71.0)", "oklch(51% 0.028 71.0)", "oklch(63% 0.028 71.0)", "oklch(75% 0.028 71.0)", "oklch(87% 0.028 71.0)", "oklch(95% 0.028 71.0)"]
+      },
+      "soft-danger": {
+        "role": "tertiary",
+        "displayName": "Soft Danger",
+        "canonical": "#f8dddd",
+        "tonalRamp": ["oklch(15% 0.030 17.7)", "oklch(27% 0.030 17.7)", "oklch(39% 0.030 17.7)", "oklch(51% 0.030 17.7)", "oklch(63% 0.030 17.7)", "oklch(75% 0.030 17.7)", "oklch(87% 0.030 17.7)", "oklch(95% 0.030 17.7)"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Humane Display",
+        "purpose": "Short care-oriented statements and moments of reassurance."
+      },
+      "headline": {
+        "displayName": "Product Headline",
+        "purpose": "Brand naming and top-level application identity."
+      },
+      "title": {
+        "displayName": "Operational Title",
+        "purpose": "Queue, panel, and section headings."
+      },
+      "body": {
+        "displayName": "Guidance Body",
+        "purpose": "Sustained guidance, records, and conversation."
+      },
+      "label": {
+        "displayName": "Status Label",
+        "purpose": "Authorship, badges, compact categories, and metadata."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-ambient",
+        "value": "0 16px 42px rgba(25,40,31,.09)",
+        "purpose": "Shared panels, toasts, and contained operational surfaces."
+      },
+      {
+        "name": "workspace-ambient",
+        "value": "0 20px 55px rgba(23,34,27,.12)",
+        "purpose": "The single dominant desktop workspace against the care canvas."
+      },
+      {
+        "name": "composer-low",
+        "value": "0 7px 20px rgba(24,37,29,.05)",
+        "purpose": "Subtle local lift for an active entry field."
+      }
+    ],
+    "motion": [
+      {
+        "name": "message-enter",
+        "value": ".34s cubic-bezier(.22,1,.36,1)",
+        "purpose": "A short rise-and-resolve entrance for newly added guidance."
+      },
+      {
+        "name": "spinner",
+        "value": ".8s linear infinite",
+        "purpose": "Record and workflow checks that are actively running."
+      },
+      {
+        "name": "thinking-pulse",
+        "value": "1s ease-in-out infinite",
+        "purpose": "A staggered three-dot thinking state."
+      },
+      {
+        "name": "toast-state",
+        "value": ".2s",
+        "purpose": "Toast opacity and vertical-position state changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "care-compact",
+        "value": "900px"
+      },
+      {
+        "name": "workflow-stack",
+        "value": "760px"
+      },
+      {
+        "name": "care-handoff",
+        "value": "720px"
+      },
+      {
+        "name": "form-single-column",
+        "value": "480px"
+      },
+      {
+        "name": "care-narrow",
+        "value": "430px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The principal positive action on an operational surface.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Continue</button>",
+      "css": ".ds-btn-primary { border: 0; border-radius: 10px; background: var(--green, #1d6b4a); color: #fff; padding: 11px 15px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; } .ds-btn-primary:hover { transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 3px solid #9bb827; outline-offset: 3px; } .ds-btn-primary:active { transform: none; } .ds-btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; }"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "A strong neutral action or compact utility control.",
+      "html": "<button class=\"ds-btn-dark\" type=\"button\">Review record</button>",
+      "css": ".ds-btn-dark { border: 0; border-radius: 10px; background: var(--ink, #17221b); color: #fff; padding: 11px 15px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; } .ds-btn-dark:hover { transform: translateY(-1px); } .ds-btn-dark:focus-visible { outline: 3px solid #9bb827; outline-offset: 3px; } .ds-btn-dark:active { transform: none; } .ds-btn-dark:disabled { opacity: .45; cursor: not-allowed; transform: none; }"
+    },
+    {
+      "name": "Light Button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "A lower-priority navigation or utility action.",
+      "html": "<button class=\"ds-btn-light\" type=\"button\">Open dashboard</button>",
+      "css": ".ds-btn-light { border: 0; border-radius: 10px; background: #e9e5da; color: var(--ink, #17221b); padding: 11px 15px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; } .ds-btn-light:hover { transform: translateY(-1px); } .ds-btn-light:focus-visible { outline: 3px solid #9bb827; outline-offset: 3px; } .ds-btn-light:active { transform: none; } .ds-btn-light:disabled { opacity: .45; cursor: not-allowed; transform: none; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "The standard white record or form field on warm surfaces.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-field\">Animal name</label><input class=\"ds-field\" id=\"ds-field\" type=\"text\" placeholder=\"Choose or type a name\">",
+      "css": ".ds-field-label { display: block; margin-bottom: 4px; color: var(--muted, #67736b); font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; } .ds-field { width: 100%; border: 1px solid #d8d3c7; border-radius: 10px; background: #fff; color: var(--ink, #17221b); padding: 11px 12px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; outline: none; } .ds-field:hover { border-color: var(--line, #ded9cd); } .ds-field:focus { border-color: var(--green, #1d6b4a); box-shadow: 0 0 0 3px rgba(29,107,74,.09); } .ds-field:focus-visible { outline: 3px solid #9bb827; outline-offset: 3px; } .ds-field:disabled { background: #f2f0e9; color: #7b847e; }"
+    },
+    {
+      "name": "Panel Card",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The primary contained surface for records, forms, and review work.",
+      "html": "<section class=\"ds-panel\"><h3>Care summary</h3><p>Clear information stays grouped on one warm, readable surface.</p></section>",
+      "css": ".ds-panel { max-width: 420px; border: 1px solid var(--line, #ded9cd); border-radius: 18px; background: var(--card, #fffdf8); color: var(--ink, #17221b); padding: 20px; box-shadow: 0 16px 42px rgba(25,40,31,.09); font-family: Inter, ui-sans-serif, system-ui, sans-serif; } .ds-panel:hover { border-color: #cfcabe; } .ds-panel:focus-within { outline: 3px solid #9bb827; outline-offset: 3px; } .ds-panel h3 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.03em; } .ds-panel p { margin: 0; color: var(--muted, #67736b); font-size: 13px; line-height: 1.5; }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "A compact state label that keeps semantic text visible.",
+      "html": "<span class=\"ds-status-chip\">Read-only</span>",
+      "css": ".ds-status-chip { display: inline-block; border-radius: 999px; background: #edf0ea; color: #506057; padding: 6px 9px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; } .ds-status-chip:hover { background: #e5e9e2; } .ds-status-chip:focus-visible { outline: 3px solid #9bb827; outline-offset: 3px; }"
+    },
+    {
+      "name": "Brand Navigation",
+      "kind": "nav",
+      "description": "The shared product lockup with a short adjacent workflow link.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"PetConnect\"><a class=\"ds-brand\" href=\"#\"><span class=\"ds-brand-mark\" aria-hidden=\"true\">PC</span><span><strong>PetConnect</strong><small>Care workspace</small></span></a><a class=\"ds-nav-link\" href=\"#\">Staff dashboard</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; color: var(--ink, #17221b); font-family: Inter, ui-sans-serif, system-ui, sans-serif; } .ds-brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; } .ds-brand-mark { width: 43px; height: 43px; border-radius: 14px; background: var(--ink, #17221b); color: var(--lime, #daf36d); display: grid; place-items: center; font-size: 22px; font-weight: 900; } .ds-brand strong { display: block; font-size: 25px; letter-spacing: -.04em; } .ds-brand small { display: block; margin-top: 2px; color: var(--muted, #67736b); font-size: 13px; } .ds-brand:hover .ds-brand-mark { transform: translateY(-1px); } .ds-brand:focus-visible, .ds-nav-link:focus-visible { outline: 3px solid #9bb827; outline-offset: 3px; } .ds-nav-link { color: #445148; font-size: 13px; font-weight: 800; text-decoration-thickness: 1px; text-underline-offset: 4px; } .ds-nav-link:hover { color: var(--green, #1d6b4a); }"
+    },
+    {
+      "name": "Line Icon Tile",
+      "kind": "custom",
+      "description": "An authored line icon held in a soft green rounded tile.",
+      "html": "<span class=\"ds-icon-tile\" aria-hidden=\"true\"><svg viewBox=\"0 0 28 28\" fill=\"none\"><path d=\"M8 12.5 5.5 7C4 8 3.3 10.7 4.2 13.2m15.8-.7L22.5 7c1.5 1 2.2 3.7 1.3 6.2\"/><path d=\"M6 13.5c0-5 3.6-8 8-8s8 3 8 8v2c0 4.7-3.6 8-8 8s-8-3.3-8-8v-2Z\"/><path d=\"M11 14h.01M17 14h.01M12 18c1.2.9 2.8.9 4 0\"/></svg></span>",
+      "css": ".ds-icon-tile { width: 42px; height: 42px; border-radius: 14px; background: #e8f0e8; color: var(--green, #1d6b4a); display: grid; place-items: center; } .ds-icon-tile:hover { background: var(--green2, #e2f1e8); } .ds-icon-tile:focus-visible { outline: 3px solid #9bb827; outline-offset: 3px; } .ds-icon-tile svg { width: 27px; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }"
+    },
+    {
+      "name": "Guidance Message",
+      "kind": "custom",
+      "description": "A calm assistant response with a humane opening and factual supporting copy.",
+      "html": "<article class=\"ds-guidance\"><div class=\"ds-guidance-label\">PetConnect</div><div class=\"ds-guidance-body\"><p>I’ll help turn the current shelter record into a practical care plan.</p><p>Important details and next steps stay plain, specific, and easy to scan.</p></div></article>",
+      "css": ".ds-guidance { max-width: 720px; color: #28332c; font-family: Inter, ui-sans-serif, system-ui, sans-serif; } .ds-guidance:hover .ds-guidance-label { color: var(--green, #1d6b4a); } .ds-guidance:focus-within { outline: 3px solid #9bb827; outline-offset: 3px; } .ds-guidance-label { margin-bottom: 7px; color: #59665d; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; } .ds-guidance-body { max-width: 67ch; font-size: 15px; line-height: 1.62; } .ds-guidance-body p { margin: 0 0 10px; } .ds-guidance-body p:first-child { color: var(--ink, #17221b); font-family: Newsreader, serif; font-size: 20px; font-weight: 400; line-height: 1.42; } .ds-guidance-body p:last-child { margin-bottom: 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Humane Care Desk",
+    "overview": "PetConnect should feel like a well-kept care desk in a humane shelter: warm, orderly, and ready for consequential work without becoming clinical. Warm paper and cream surfaces soften dense record tasks; deep ink and shelter green establish authority; the lime family appears sparingly as a sign of focus, readiness, or connection.\n\nThe system is calm rather than decorative. Clear work zones, plain language, visible states, and authored line icons help people understand what the system knows and where human judgment begins. Newsreader adds a compassionate editorial voice at moments of orientation, while Inter keeps records, controls, and metadata crisp.",
+    "keyCharacteristics": [
+      "Warm paper foundations with deep green operational anchors.",
+      "Compact, factual interface text paired with selective humane display type.",
+      "Rounded, bordered surfaces with low, ambient depth.",
+      "Lime used as a precise signal rather than a decorative field.",
+      "Authored line icons with restrained weight and rounded joins.",
+      "Responsive work zones that preserve context before collapsing into a clear vertical handoff."
+    ],
+    "rules": [
+      {
+        "name": "The Quiet Signal Rule",
+        "body": "The lime family is reserved for selection, focus, connected/ready status, and small high-salience details; it does not become a broad fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Ground Rule",
+        "body": "Use paper, card, and muted green neutrals before pure gray so even operational screens feel humane.",
+        "section": "colors"
+      },
+      {
+        "name": "The Human Frame Rule",
+        "body": "Newsreader carries care framing and the opening voice; Inter carries controls, metadata, records, and sustained reading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Anchored Surface Rule",
+        "body": "Major surfaces may float once against warm paper; nested content returns to borders and tonal layers instead of stacking shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do begin with warm paper, cream cards, desk ink, and shelter green before introducing another hue.",
+      "Do keep the lime family rare and functional: focus, readiness, connection, and small emphasis.",
+      "Do pair plain status text with color so freshness, warning, and error states remain understandable without color alone.",
+      "Do use Newsreader selectively for humane orientation, then return to Inter for action and detail.",
+      "Do preserve a clear mobile handoff when a desktop context rail becomes a vertical sequence.",
+      "Do keep keyboard focus visible with the established 3px focus-olive outline and 3px offset."
+    ],
+    "donts": [
+      "Don't replace the warm neutral ground with cold white or generic gray application chrome.",
+      "Don't flood a screen with lime, red, or orange; each is a scarce semantic signal.",
+      "Don't stack shadows on nested cards or add glossy gradients, glass effects, or decorative blur.",
+      "Don't use Newsreader for dense records, metadata, controls, or long operational passages.",
+      "Don't use emoji, icon fonts, or mixed icon families for interface controls when an authored line icon is appropriate.",
+      "Don't collapse desktop structure on mobile without preserving the context, status, and next action in reading order."
+    ]
+  }
+}
