@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shelter Records{% endblock %}</title>
+  <style>
+    :root {
+      --nav-blue: #1c5fa8;
+      --nav-blue-dark: #124273;
+      --bar-green: #4a8a3a;
+      --bar-green-dark: #3a6e2d;
+      --panel-green: #6fae3e;
+      --panel-green-dark: #4f8a28;
+      --link-blue: #1a5fb4;
+      --border: #c9d2c4;
+      --row-alt: #f4f8f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Segoe UI, Tahoma, Arial, sans-serif;
+      margin: 0;
+      background: #eef1ec;
+      color: #222;
+      font-size: 13px;
+    }
+    a { color: var(--link-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top chrome */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wordmark { display: flex; align-items: baseline; gap: 6px; }
+    .wordmark .mark {
+      font-size: 22px; font-weight: 800; letter-spacing: -0.5px;
+      color: var(--nav-blue);
+    }
+    .wordmark .mark .accent { color: var(--panel-green); }
+    .wordmark .sub { font-size: 10px; color: #8a8a8a; }
+    .topbar .search {
+      flex: 1; max-width: 420px; margin: 0 24px;
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid #ccc; padding: 4px 2px;
+    }
+    .topbar .search input {
+      border: none; outline: none; flex: 1; font-size: 13px; padding: 4px;
+    }
+    .topbar .icons { display: flex; gap: 14px; color: #556; font-size: 16px; }
+
+    nav.mainnav {
+      background: linear-gradient(var(--nav-blue), var(--nav-blue-dark));
+      display: flex; align-items: center; gap: 2px; padding: 0 20px;
+    }
+    nav.mainnav a, nav.mainnav span.inert {
+      display: inline-block; padding: 10px 14px; color: #eaf1fb; font-size: 13px; font-weight: 600;
+    }
+    nav.mainnav a:hover { background: rgba(255,255,255,0.12); text-decoration: none; }
+    nav.mainnav span.inert { opacity: .55; cursor: default; }
+    nav.mainnav a.current { background: rgba(255,255,255,0.18); }
+
+    .home-strip { background: #dfe8da; padding: 6px 20px; }
+    .home-strip .home-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 22px; background: var(--bar-green); color: #fff; border-radius: 3px; font-size: 13px;
+    }
+
+    main { max-width: 1180px; margin: 18px auto; padding: 0 16px 40px; }
+
+    .disclaimer-strip {
+      background: #fff7d6; border: 1px solid #e3d38a; color: #6b5a12;
+      font-size: 11px; padding: 4px 10px; margin: 12px 0; border-radius: 3px;
+    }
+
+    /* Shared panel/table primitives */
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 16px; overflow: hidden; }
+    .panel-header-green {
+      background: linear-gradient(var(--bar-green), var(--bar-green-dark));
+      color: #fff; padding: 8px 14px; font-weight: 600; font-size: 15px;
+    }
+    .panel-header-lightgreen {
+      background: linear-gradient(var(--panel-green), var(--panel-green-dark));
+      color: #fff; padding: 6px 14px; font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase;
+    }
+    .panel-body { padding: 14px; }
+    table.grid { border-collapse: collapse; width: 100%; }
+    table.grid th, table.grid td {
+      border: 1px solid var(--border); padding: 6px 10px; text-align: left; font-size: 12.5px; white-space: nowrap;
+    }
+    table.grid th { background: #dce7f5; color: #234; }
+    table.grid tr:nth-child(even) td { background: var(--row-alt); }
+    .btn {
+      background: var(--bar-green); color: #fff; border: none; padding: 6px 14px;
+      border-radius: 3px; cursor: pointer; font-size: 13px;
+    }
+    .btn:hover { background: var(--bar-green-dark); }
+    .btn.secondary { background: #7a8577; }
+    .btn.secondary:hover { background: #5f685c; }
+    .status-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #dfe8da; font-size: 12px; }
+    .empty { color: #888; font-style: italic; padding: 8px 0; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wordmark">
+      <span class="mark">Paw<span class="accent">Trak</span></span>
+      <span class="sub">Shelter Records — Test Environment</span>
+    </div>
+    <form class="search" method="get" action="{{ url_for('animal_list') }}">
+      <span>&#128269;</span>
+      <input type="text" name="q" placeholder="Quick search">
+    </form>
+    <div class="icons">
+      <span title="Account">&#128100;</span>
+      <span title="Settings">&#9881;</span>
+    </div>
+  </div>
+
+  <nav class="mainnav">
+    <span class="inert">Intake</span>
+    <span class="inert">Outcome</span>
+    <span class="inert">Edit</span>
+    <a href="{{ url_for('animal_list') }}" class="{{ 'current' if active_nav == 'care' }}">Care</a>
+    <span class="inert">PPTN</span>
+    <span class="inert">Services</span>
+    <span class="inert">Schedule</span>
+    <span class="inert">Licensing</span>
+    <span class="inert">Finance</span>
+    <span class="inert">Case</span>
+    <span class="inert">Reports</span>
+    <span class="inert">Admin</span>
+    <span class="inert">Support</span>
+  </nav>
+  <div class="home-strip">
+    <a href="{{ url_for('animal_list') }}" class="home-btn" title="Home">&#8962;</a>
+  </div>
+
+  <main>
+    <div class="disclaimer-strip">Fictional test data — not connected to any real shelter, animal, or organization.</div>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

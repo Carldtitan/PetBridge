@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+{% block title %}Animal Search — Shelter Records{% endblock %}
+{% block content %}
+<div class="panel">
+  <div style="background:linear-gradient(#1c5fa8,#124273); padding:14px; border-radius:4px 4px 0 0;">
+    <form method="get" action="{{ url_for('animal_list') }}" style="display:flex; gap:8px; background:#fff; border-radius:3px; padding:8px 12px;">
+      <span>&#128269;</span>
+      <input type="text" name="q" placeholder="#ActiveAnimals or search by Animal #, name, species" value="{{ q }}" style="flex:1; border:none; outline:none; font-size:13px;">
+      <button class="btn" type="submit">Search</button>
+    </form>
+  </div>
+  <div style="display:flex; gap:4px; padding:10px 14px 0; border-bottom:1px solid var(--border); background:#f7f9f6;">
+    <span style="padding:8px 14px; background:#fff; border:1px solid var(--border); border-bottom:2px solid var(--nav-blue); border-radius:3px 3px 0 0; font-weight:600;">Animal ({{ animals|length }})</span>
+    <span style="padding:8px 14px; color:#888;">Person (0)</span>
+    <span style="padding:8px 14px; color:#888;">Agency (0)</span>
+  </div>
+  <div class="panel-body" style="overflow-x:auto;">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th>Animal ID</th>
+          <th>Status</th>
+          <th>Stage</th>
+          <th>Species</th>
+          <th>Primary Breed</th>
+          <th>Secondary</th>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Sex</th>
+          <th>Spay/Neuter</th>
+          <th>Primary Color</th>
+          <th>Location</th>
+          <th>Sublocation</th>
+          <th>Reference ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in animals %}
+        <tr>
+          <td><a href="{{ url_for('animal_detail', animal_id=a['id']) }}">{{ a['animal_number'] }}</a></td>
+          <td><span class="status-pill">{{ a['status'] }}</span></td>
+          <td>{{ a['stage'] }}</td>
+          <td>{{ a['species'] }}</td>
+          <td>{{ a['breed_primary'] }}</td>
+          <td>{{ a['breed_secondary'] }}</td>
+          <td><a href="{{ url_for('animal_detail', animal_id=a['id']) }}">{{ a['name'] }}</a></td>
+          <td>{{ a['dob']|age }}</td>
+          <td>{{ a['sex'] }}</td>
+          <td>{{ a['altered'] }}</td>
+          <td>{{ a['color_primary'] }}</td>
+          <td>{{ a['location'] }}</td>
+          <td>{{ a['sublocation'] }}</td>
+          <td>{{ a['reference_id'] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="14" class="empty">No animals found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

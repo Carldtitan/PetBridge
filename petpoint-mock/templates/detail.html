@@ -1,0 +1,301 @@
+{% extends "layout.html" %}
+{% block title %}{{ animal['name'] }} — Shelter Records{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('animal_list') }}">&larr; Back to Search</a></p>
+
+<div class="panel">
+  <div class="panel-header-green">Edit — Animal</div>
+  <div class="panel-body" style="display:flex; gap:40px; flex-wrap:wrap; background:#eef4ea;">
+    <div>
+      <div style="font-size:11px; color:#557; text-transform:uppercase;">Animal ID's</div>
+      <div><strong>{{ animal['animal_number'] }}</strong></div>
+      <div style="color:#667;">{{ animal['reference_id'] or '—' }}</div>
+    </div>
+    <div>
+      <div style="font-size:11px; color:#557; text-transform:uppercase;">Animal Info</div>
+      <div><strong>{{ animal['status'] }}</strong> &middot; {{ animal['stage'] }}</div>
+      <div>{{ animal['name'] }} — {{ animal['species'] }}</div>
+      <div>{{ animal['sex'] }} &middot; {{ animal['dob']|age }}, DOB: {{ animal['dob'] }}, Altered: {{ animal['altered'] }}, Size: {{ animal['size'] }}</div>
+      <div>Bitten: {{ 'No' if animal['bite_history'] == 'No Bite History' else 'Yes' }}, Danger: {{ animal['danger'] }}</div>
+    </div>
+    <div>
+      <div style="font-size:11px; color:#557; text-transform:uppercase;">Location Info</div>
+      <div>{{ animal['location'] }}</div>
+      <div>{{ animal['sublocation'] }}</div>
+    </div>
+  </div>
+  <div class="panel-body" style="border-top:1px solid var(--border); display:flex; gap:30px; flex-wrap:wrap; align-items:center;">
+    <div>
+      <label style="font-size:11px; color:#557;">Print</label><br>
+      <select disabled><option>-- Kennel Card --</option></select>
+      <select disabled><option>-- Documents --</option></select>
+      <select disabled><option>-- Medical Documents --</option></select>
+    </div>
+    <div>
+      <label style="font-size:11px; color:#557;">Jump To</label><br>
+      <select disabled><option>-- Outcome --</option></select>
+      <select disabled><option>-- Edit --</option></select>
+      <form method="get" action="{{ url_for('animal_detail', animal_id=animal['id']) }}" style="display:inline;">
+        <input type="hidden" name="tab" value="details">
+        <select name="care" onchange="this.form.submit()">
+          <option value="" {{ 'selected' if not care }} disabled>-- Care/Services --</option>
+          <option value="medical" {{ 'selected' if care == 'medical' }}>Search/Edit Medical</option>
+          <option value="medical" {{ 'selected' if care == 'medical' }}>Add Exam</option>
+          <option value="medical" {{ 'selected' if care == 'medical' }}>Add Surgery</option>
+          <option value="foster" {{ 'selected' if care == 'foster' }}>Search/Edit Foster</option>
+          <option value="foster" {{ 'selected' if care == 'foster' }}>Add Foster</option>
+          <option value="behavior" {{ 'selected' if care == 'behavior' }}>Search/Edit Behavior Test</option>
+          <option value="behavior" {{ 'selected' if care == 'behavior' }}>Add Behavior Test</option>
+          <option value="activity" {{ 'selected' if care == 'activity' }}>Search/Edit Activity</option>
+          <option value="activity" {{ 'selected' if care == 'activity' }}>Add Activity</option>
+        </select>
+      </form>
+    </div>
+    <button class="btn" style="margin-left:auto;" disabled>Animal View Report</button>
+  </div>
+</div>
+
+<div style="display:flex; gap:3px; flex-wrap:wrap; margin-top:4px;">
+  <a href="{{ url_for('animal_list') }}" style="padding:8px 14px; background:#eef2ea; border:1px solid var(--border); border-radius:3px 3px 0 0; font-size:12.5px; font-weight:600;">Animal Search</a>
+  {% for key, label in [('express','Express'), ('details','Details'), ('photos','Photos/Videos'), ('profile','Profile'), ('memos','Memos'), ('identifications','Identifications'), ('vouchers','Vouchers/Waivers'), ('holds','Holds'), ('stagelocation','Stage/Location'), ('files','Files')] %}
+  <a href="{{ url_for('animal_detail', animal_id=animal['id'], tab=key) }}"
+     style="padding:8px 14px; border:1px solid var(--border); border-radius:3px 3px 0 0; font-size:12.5px; font-weight:600;
+            {% if tab == key %}background:var(--panel-green); color:#fff; border-color:var(--panel-green-dark);{% else %}background:#eef2ea; color:#345;{% endif %}">
+    {{ label }}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="panel" style="border-top:none; border-radius:0 0 4px 4px;">
+  <div class="panel-body">
+
+    {% if tab == 'express' %}
+      <div class="panel-header-lightgreen">Animal Details</div>
+      <form method="post" action="{{ url_for('save_express', animal_id=animal['id']) }}" style="margin:14px 0 24px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:12px;">
+          <div><label style="font-size:11px; font-weight:600;">Animal #</label><input type="text" value="{{ animal['animal_number'] }}" disabled style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px; background:#f2f2f2;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Reference #</label><input type="text" name="reference_id" value="{{ animal['reference_id'] or '' }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Name</label><input type="text" name="name" value="{{ animal['name'] }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Species</label>
+            <select name="species" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Dog','Cat','Rabbit','Bird','Other'] %}<option {{ 'selected' if animal['species']==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Primary Breed</label><input type="text" name="breed_primary" value="{{ animal['breed_primary'] or '' }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Secondary Breed</label><input type="text" name="breed_secondary" value="{{ animal['breed_secondary'] or '' }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Age Group</label>
+            <select name="age_group" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Kitten','Puppy','Juvenile','Adult','Senior'] %}<option {{ 'selected' if animal['age_group']==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Est. Birthdate</label><input type="date" name="dob" value="{{ animal['dob'] or '' }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Gender</label>
+            <select name="sex" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Male','Female','Unknown'] %}<option {{ 'selected' if animal['sex']==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Spayed/Neutered</label>
+            <select name="altered" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Yes','No','Unknown'] %}<option {{ 'selected' if animal['altered']==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Size</label>
+            <select name="size" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Small','Medium','Large','X-Large'] %}<option {{ 'selected' if animal['size']==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Weight (lb)</label><input type="text" name="weight" value="{{ animal['weight'] or '' }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Primary Color</label><input type="text" name="color_primary" value="{{ animal['color_primary'] or '' }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Secondary Color</label><input type="text" name="color_secondary" value="{{ animal['color_secondary'] or '' }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Color Pattern</label><input type="text" name="color_pattern" value="{{ animal['color_pattern'] or '' }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Bitten Status</label>
+            <select name="bite_history" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['No Bite History','Bite History'] %}<option {{ 'selected' if animal['bite_history']==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+        </div>
+
+        <div class="panel-header-lightgreen" style="margin:20px -14px -14px; width:calc(100% + 28px);">General</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:12px; margin-top:20px;">
+          <div><label style="font-size:11px; font-weight:600;">Adoption Price</label><input type="text" name="adoption_price" value="{{ general.get('adoption_price','') }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Housetrained?</label>
+            <select name="housetrained" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Yes','No','Partially','Unknown'] %}<option {{ 'selected' if general.get('housetrained')==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div style="grid-column:span 2;"><label style="font-size:11px; font-weight:600;">Housetraining Comments</label><input type="text" name="housetraining_comments" value="{{ general.get('housetraining_comments','') }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Special Needs</label>
+            <select name="special_needs" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['No','Yes'] %}<option {{ 'selected' if general.get('special_needs')==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Historical Environment</label><input type="text" name="historical_environment" value="{{ general.get('historical_environment','') }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Recommended Environment</label><input type="text" name="recommended_environment" value="{{ general.get('recommended_environment','') }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Service Animal</label>
+            <select name="service_animal" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['No','Yes'] %}<option {{ 'selected' if general.get('service_animal')==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Veterinarian</label><input type="text" name="veterinarian" value="{{ general.get('veterinarian','') }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Allergies</label><input type="text" name="allergies" value="{{ general.get('allergies','') }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+          <div><label style="font-size:11px; font-weight:600;">Medications</label><input type="text" name="medications" value="{{ general.get('medications','') }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+        </div>
+        <div style="margin-top:16px;"><button class="btn" type="submit">Save</button></div>
+      </form>
+
+    {% elif tab == 'profile' %}
+      <div class="panel-header-lightgreen">Animals</div>
+      <form method="post" action="{{ url_for('save_profile', animal_id=animal['id']) }}" style="margin:14px 0 24px;">
+        <table class="grid" style="margin-bottom:14px;">
+          <thead><tr><th>Type</th><th>Lived With</th><th>Interacted With</th><th>Tested With</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Dogs</td>
+              <td><select name="lived_with_dogs">{% for s in ['Unknown','Playful','Aggressive w/Toys or Treats','Fearful','-- Select --'] %}<option {{ 'selected' if profile.get('lived_with_dogs')==s }}>{{ s }}</option>{% endfor %}</select></td>
+              <td><select name="interacted_with_dogs">{% for s in ['Unknown','Playful','Aggressive w/Toys or Treats','Fearful','-- Select --'] %}<option {{ 'selected' if profile.get('interacted_with_dogs')==s }}>{{ s }}</option>{% endfor %}</select></td>
+              <td><select name="tested_with_dogs">{% for s in ['-- Select --','Playful','Fearful','Aggressive w/Toys or Treats'] %}<option {{ 'selected' if profile.get('tested_with_dogs')==s }}>{{ s }}</option>{% endfor %}</select></td>
+            </tr>
+            <tr>
+              <td>Cats</td>
+              <td><select name="lived_with_cats">{% for s in ['Unknown','Playful','Aggressive w/Toys or Treats','Fearful','-- Select --'] %}<option {{ 'selected' if profile.get('lived_with_cats')==s }}>{{ s }}</option>{% endfor %}</select></td>
+              <td><select name="interacted_with_cats">{% for s in ['Unknown','Playful','Aggressive w/Toys or Treats','Fearful','-- Select --'] %}<option {{ 'selected' if profile.get('interacted_with_cats')==s }}>{{ s }}</option>{% endfor %}</select></td>
+              <td><select name="tested_with_cats">{% for s in ['-- Select --','Playful','Fearful','Aggressive w/Toys or Treats'] %}<option {{ 'selected' if profile.get('tested_with_cats')==s }}>{{ s }}</option>{% endfor %}</select></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="panel-header-lightgreen" style="margin:0 -14px; width:calc(100% + 28px);">Activity</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:12px; margin-top:14px;">
+          <div><label style="font-size:11px; font-weight:600;">Activity Level</label>
+            <select name="activity_level" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Low','Moderate','High'] %}<option {{ 'selected' if profile.get('activity_level')==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Vocalization Level</label>
+            <select name="vocalization_level" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Low','Moderate','High'] %}<option {{ 'selected' if profile.get('vocalization_level')==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Off Leash</label>
+            <select name="off_leash" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;">
+              {% for s in ['Unknown','Reliable','Not Reliable'] %}<option {{ 'selected' if profile.get('off_leash')==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+          <div><label style="font-size:11px; font-weight:600;">Training History</label><input type="text" name="training_history" value="{{ profile.get('training_history','') }}" style="width:100%; padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <label style="font-size:11px; font-weight:600;">Specific Known Commands</label>
+          <textarea name="known_commands" rows="3" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;">{{ profile.get('known_commands','') }}</textarea>
+        </div>
+        <div style="margin-top:16px;"><button class="btn" type="submit">Save</button></div>
+      </form>
+
+      <div class="panel-header-lightgreen">Animal Profile Comments</div>
+      <form method="post" action="{{ url_for('add_profile_comment', animal_id=animal['id']) }}" style="display:flex; gap:8px; align-items:flex-end; margin:14px 0;">
+        <div><label style="font-size:11px; font-weight:600;">Date</label><br><input type="date" name="entry_date" required style="padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+        <div><label style="font-size:11px; font-weight:600;">Author</label><br><input type="text" name="author" placeholder="Your name" style="padding:5px; border:1px solid #aab8a0; border-radius:3px;"></div>
+        <div style="flex:1;"><label style="font-size:11px; font-weight:600;">Comment</label><br>
+          <textarea name="comment" rows="2" required placeholder="e.g. Observed limping on left hind leg during afternoon walk." style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></textarea>
+        </div>
+        <button class="btn" type="submit">Add Comment</button>
+      </form>
+      <div style="border:1px solid var(--border); border-radius:3px; padding:10px; max-height:280px; overflow-y:auto;">
+        {% for c in comments %}
+        <div style="padding:8px 0; border-bottom:1px solid #eee;">
+          <strong>{{ c['entry_date'] }}{% if c['author'] %} — {{ c['author'] }}{% endif %}</strong>
+          <div style="white-space:pre-wrap;">{{ c['comment'] }}</div>
+        </div>
+        {% else %}
+        <div class="empty">No profile comments yet.</div>
+        {% endfor %}
+      </div>
+
+    {% elif tab == 'details' %}
+      <div style="display:flex; gap:3px; margin-bottom:0;">
+        {% for key, label in [('medical','Medical'), ('behavior','Behavior Test'), ('foster','Foster'), ('activity','Activity')] %}
+        <a href="{{ url_for('animal_detail', animal_id=animal['id'], tab='details', care=key) }}"
+           style="padding:6px 14px; border:1px solid var(--border); border-radius:3px 3px 0 0; font-size:12px; font-weight:600;
+                  {% if care == key %}background:var(--nav-blue); color:#fff; border-color:var(--nav-blue-dark);{% else %}background:#eef2f7; color:#345;{% endif %}">
+          {{ label }}
+        </a>
+        {% endfor %}
+      </div>
+      <div style="border:1px solid var(--border); border-top:none; padding:14px;">
+
+        {% if care == 'medical' %}
+          <h3>Add Exam</h3>
+          <form class="entry-form" method="post" action="{{ url_for('add_exam', animal_id=animal['id']) }}" style="display:grid; gap:10px; max-width:480px;">
+            <div><label style="font-size:12px; font-weight:600;">Exam Date</label><input type="date" name="exam_date" required style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <div><label style="font-size:12px; font-weight:600;">Exam Type</label>
+              <select name="exam_type" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;">
+                <option>General Wellness</option><option>Intake Exam</option><option>Follow-up</option><option>Emergency</option>
+              </select></div>
+            <div><label style="font-size:12px; font-weight:600;">Findings / Notes</label><textarea name="findings" rows="3" placeholder="Volunteer-reported condition, symptoms, etc." style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></textarea></div>
+            <div><label style="font-size:12px; font-weight:600;">Vet / Tech</label><input type="text" name="vet_tech" placeholder="Name" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <button class="btn" type="submit" style="width:fit-content;">Save Exam</button>
+          </form>
+
+          <h3>Add Surgery</h3>
+          <form class="entry-form" method="post" action="{{ url_for('add_surgery', animal_id=animal['id']) }}" style="display:grid; gap:10px; max-width:480px;">
+            <div><label style="font-size:12px; font-weight:600;">Surgery Date</label><input type="date" name="surgery_date" required style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <div><label style="font-size:12px; font-weight:600;">Surgery Type</label><input type="text" name="surgery_type" placeholder="e.g. Spay/Neuter" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <div><label style="font-size:12px; font-weight:600;">Notes</label><textarea name="notes" rows="3" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></textarea></div>
+            <button class="btn" type="submit" style="width:fit-content;">Save Surgery</button>
+          </form>
+
+          <h3>Exam History</h3>
+          <table class="grid"><thead><tr><th>Date</th><th>Type</th><th>Findings</th><th>Vet/Tech</th></tr></thead>
+            <tbody>{% for e in exams %}<tr><td>{{ e['exam_date'] }}</td><td>{{ e['exam_type'] }}</td><td>{{ e['findings'] }}</td><td>{{ e['vet_tech'] }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No exams recorded.</td></tr>{% endfor %}</tbody>
+          </table>
+          <h3>Surgery History</h3>
+          <table class="grid"><thead><tr><th>Date</th><th>Type</th><th>Notes</th></tr></thead>
+            <tbody>{% for s in surgeries %}<tr><td>{{ s['surgery_date'] }}</td><td>{{ s['surgery_type'] }}</td><td>{{ s['notes'] }}</td></tr>{% else %}<tr><td colspan="3" class="empty">No surgeries recorded.</td></tr>{% endfor %}</tbody>
+          </table>
+
+        {% elif care == 'behavior' %}
+          <h3>Add Behavior Test</h3>
+          <form class="entry-form" method="post" action="{{ url_for('add_behavior_test', animal_id=animal['id']) }}" style="display:grid; gap:10px; max-width:480px;">
+            <div><label style="font-size:12px; font-weight:600;">Test Date</label><input type="date" name="test_date" required style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <div><label style="font-size:12px; font-weight:600;">Result</label>
+              <select name="result" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;">
+                <option>Pass</option><option>Pass with Notes</option><option>Needs Follow-up</option><option>Fail</option>
+              </select></div>
+            <div><label style="font-size:12px; font-weight:600;">Notes</label><textarea name="notes" rows="3" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></textarea></div>
+            <button class="btn" type="submit" style="width:fit-content;">Save Behavior Test</button>
+          </form>
+          <h3>Behavior Test History</h3>
+          <table class="grid"><thead><tr><th>Date</th><th>Result</th><th>Notes</th></tr></thead>
+            <tbody>{% for b in behavior_tests %}<tr><td>{{ b['test_date'] }}</td><td>{{ b['result'] }}</td><td>{{ b['notes'] }}</td></tr>{% else %}<tr><td colspan="3" class="empty">No behavior tests recorded.</td></tr>{% endfor %}</tbody>
+          </table>
+
+        {% elif care == 'foster' %}
+          <h3>Add Foster</h3>
+          <form class="entry-form" method="post" action="{{ url_for('add_foster', animal_id=animal['id']) }}" style="display:grid; gap:10px; max-width:480px;">
+            <div><label style="font-size:12px; font-weight:600;">Foster Name</label><input type="text" name="foster_name" required style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <div><label style="font-size:12px; font-weight:600;">Start Date</label><input type="date" name="start_date" required style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <div><label style="font-size:12px; font-weight:600;">End Date</label><input type="date" name="end_date" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <div><label style="font-size:12px; font-weight:600;">Status</label>
+              <select name="status" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;">
+                <option>Active</option><option>Completed</option><option>Cancelled</option>
+              </select></div>
+            <div><label style="font-size:12px; font-weight:600;">Notes</label><textarea name="notes" rows="3" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></textarea></div>
+            <button class="btn" type="submit" style="width:fit-content;">Save Foster</button>
+          </form>
+          <h3>Foster History</h3>
+          <table class="grid"><thead><tr><th>Foster</th><th>Start</th><th>End</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody>{% for f in fosters %}<tr><td>{{ f['foster_name'] }}</td><td>{{ f['start_date'] }}</td><td>{{ f['end_date'] or '' }}</td><td>{{ f['status'] }}</td><td>{{ f['notes'] }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No foster records.</td></tr>{% endfor %}</tbody>
+          </table>
+
+        {% elif care == 'activity' %}
+          <h3>Add Activity</h3>
+          <form class="entry-form" method="post" action="{{ url_for('add_activity', animal_id=animal['id']) }}" style="display:grid; gap:10px; max-width:480px;">
+            <div><label style="font-size:12px; font-weight:600;">Date</label><input type="date" name="activity_date" required style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></div>
+            <div><label style="font-size:12px; font-weight:600;">Activity Type</label>
+              <select name="activity_type" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;">
+                <option>Walk</option><option>Enrichment</option><option>Grooming</option><option>Training</option><option>Other</option>
+              </select></div>
+            <div><label style="font-size:12px; font-weight:600;">Notes</label><textarea name="notes" rows="3" placeholder="e.g. limping on left hind leg observed during walk" style="width:100%; padding:6px; border:1px solid #aab8a0; border-radius:3px;"></textarea></div>
+            <button class="btn" type="submit" style="width:fit-content;">Save Activity</button>
+          </form>
+          <h3>Activity History</h3>
+          <table class="grid"><thead><tr><th>Date</th><th>Type</th><th>Notes</th></tr></thead>
+            <tbody>{% for act in activities %}<tr><td>{{ act['activity_date'] }}</td><td>{{ act['activity_type'] }}</td><td>{{ act['notes'] }}</td></tr>{% else %}<tr><td colspan="3" class="empty">No activities recorded.</td></tr>{% endfor %}</tbody>
+          </table>
+        {% endif %}
+      </div>
+
+    {% else %}
+      <div class="empty">No data in this test environment for this section.</div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
