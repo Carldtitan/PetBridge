@@ -34,6 +34,30 @@ export type PetRecord = {
   rawSummary?: string;
 };
 
+export type ChatTurn = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export type FosterEscalation = "none" | "shelter" | "vet" | "emergency";
+
+export type FosterAnswer = {
+  answer: string;
+  guidance: string[];
+  recordFacts: string[];
+  escalation: FosterEscalation;
+  escalationReason: string;
+};
+
+export type PetRecordSource = {
+  system: "PetPoint";
+  mode: "live" | "cache" | "stale_cache";
+  fetchedAt: string;
+  ageMs: number;
+  nextRefreshAt: string;
+  warning?: string;
+};
+
 export type Analysis = {
   category: Category;
   urgency: "routine" | "soon" | "urgent";

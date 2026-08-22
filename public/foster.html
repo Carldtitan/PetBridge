@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17221b">
+  <title>Foster Care Companion — PetConnect</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="foster-page">
+  <div class="foster-shell">
+    <header class="foster-top">
+      <a class="brand" href="/foster" aria-label="PetConnect foster care companion">
+        <div class="mark" aria-hidden="true">PC</div>
+        <div><h1>PetConnect</h1><p>Foster care companion</p></div>
+      </a>
+      <a class="quiet-link" href="/">Staff dashboard</a>
+    </header>
+
+    <main class="care-workspace">
+      <aside class="care-rail" aria-labelledby="care-heading">
+        <div>
+          <h2 id="care-heading">Care starts with their record.</h2>
+          <p class="care-intro">Ask about meals, medicine, activity, behavior, or settling in. PetConnect checks the shelter record before it answers.</p>
+        </div>
+
+        <div class="pet-select-wrap">
+          <label for="pet-select">Who is staying with you?</label>
+          <select id="pet-select" class="pet-select" disabled>
+            <option>Loading animals…</option>
+          </select>
+        </div>
+
+        <section class="record-pulse" aria-live="polite">
+          <div class="record-pulse-head">
+            <span class="source-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5C4 5.57 7.58 4 12 4s8 1.57 8 3.5S16.42 11 12 11 4 9.43 4 7.5Z"/><path d="M4 7.5v4c0 1.93 3.58 3.5 8 3.5s8-1.57 8-3.5v-4M4 11.5v4C4 17.43 7.58 19 12 19s8-1.57 8-3.5v-4"/></svg>
+            </span>
+            <div><strong>PetPoint record</strong><span id="source-state">Not checked yet</span></div>
+            <span id="source-dot" class="source-dot"></span>
+          </div>
+          <button id="refresh-record" class="record-refresh" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M18.2 9A7 7 0 0 0 6.6 6.6L4 9m16 6-2.6 2.4A7 7 0 0 1 5.8 15"/></svg>
+            Check PetPoint now
+          </button>
+        </section>
+
+        <div class="prompt-set" aria-label="Suggested questions">
+          <p>Try asking</p>
+          <button type="button" data-question="What food should I give them, and how much?">Food and portions</button>
+          <button type="button" data-question="Are there any medications or activity restrictions I need to follow?">Medicine and activity</button>
+          <button type="button" data-question="How should I introduce them to other pets safely?">Meeting other pets</button>
+          <button type="button" data-question="What should I know for their first night at home?">The first night</button>
+        </div>
+
+        <div class="human-note">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 7v5m0 4h.01"/></svg>
+          <p><strong>Humans still lead.</strong> This assistant cannot diagnose or change care instructions. For breathing trouble, collapse, seizure, choking, heavy bleeding, poisoning, or unresponsiveness, call an emergency veterinarian now.</p>
+        </div>
+      </aside>
+
+      <section class="chat-surface" aria-labelledby="chat-title">
+        <header class="chat-head">
+          <div class="pet-avatar" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none"><path d="M8 12.5 5.5 7C4 8 3.3 10.7 4.2 13.2m15.8-.7L22.5 7c1.5 1 2.2 3.7 1.3 6.2"/><path d="M6 13.5c0-5 3.6-8 8-8s8 3 8 8v2c0 4.7-3.6 8-8 8s-8-3.3-8-8v-2Z"/><path d="M11 14h.01M17 14h.01M12 18c1.2.9 2.8.9 4 0"/></svg>
+          </div>
+          <div><h2 id="chat-title">Your care conversation</h2><p id="chat-pet">Choose an animal to begin</p></div>
+          <span class="readonly-badge">Read-only</span>
+        </header>
+
+        <div id="messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+          <article class="message assistant-message">
+            <div class="message-label">PetConnect</div>
+            <div class="message-body"><p>I’ll read the selected animal’s shelter record and help you turn it into a practical care plan.</p><p>Choose who is staying with you, then ask what you need to know.</p></div>
+          </article>
+        </div>
+
+        <form id="chat-form" class="chat-composer">
+          <label class="sr-only" for="question">Ask a care question</label>
+          <textarea id="question" rows="1" maxlength="2000" placeholder="Ask about food, medication, behavior, routines…" disabled></textarea>
+          <button id="send-question" type="submit" disabled aria-label="Send question">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 14-7-4.5 14-2.7-5.3L5 12Z"/><path d="m11.8 13.7 3.4-3.4"/></svg>
+          </button>
+          <p id="composer-hint">Answers use the latest available PetPoint record and general care guidance.</p>
+        </form>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/foster.js"></script>
+</body>
+</html>

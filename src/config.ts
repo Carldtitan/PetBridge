@@ -23,6 +23,10 @@ export const config = {
   computerTabPauseMs: Number(process.env.COMPUTER_TAB_PAUSE_MS ?? 500),
   computerPhaseTargetMs: Number(process.env.COMPUTER_PHASE_TARGET_MS ?? 12000),
   maxComputerSteps: Number(process.env.COMPUTER_MAX_STEPS ?? 36),
+  petPointCacheTtlMs: Number(process.env.PETPOINT_CACHE_TTL_MS ?? 120_000),
+  petPointRefreshIntervalMs: Number(process.env.PETPOINT_REFRESH_INTERVAL_MS ?? 300_000),
+  petPointActiveWindowMs: Number(process.env.PETPOINT_ACTIVE_WINDOW_MS ?? 1_800_000),
+  petPointMaxStaleMs: Number(process.env.PETPOINT_MAX_STALE_MS ?? 3_600_000),
 };
 
 export const callbackUrl = `http://127.0.0.1:${config.port}/oauth/callback`;
