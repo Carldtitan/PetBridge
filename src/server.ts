@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { callbackUrl, config } from "./config.js";
 import { listClonePets } from "./clone-pets.js";
 import { addDemoNote, getDemoDog, listDemoDogs } from "./demo-clone.js";
@@ -11,6 +11,35 @@ import { approveReport, normalizeIntake, rejectReport, startReport } from "./wor
 
 const app = new Hono();
 const publicFile = (name: string) => readFileSync(join(process.cwd(), "public", name), "utf8");
+const petPointLocalUrl = process.env.PETPOINT_LOCAL_URL?.trim() || "http://127.0.0.1:5000";
+
+async function proxyPetPoint(c: Context) {
+  const incoming = new URL(c.req.url);
+  const path = incoming.pathname.replace(/^\/petpoint/, "") || "/";
+  const target = new URL(`${path}${incoming.search}`, petPointLocalUrl);
+  const headers = new Headers(c.req.raw.headers);
+  headers.delete("host");
+  const method = c.req.method.toUpperCase();
+  const upstream = await fetch(target, {
+    method,
+    headers,
+    body: method === "GET" || method === "HEAD" ? undefined : await c.req.arrayBuffer(),
+    redirect: "manual",
+  });
+  const responseHeaders = new Headers(upstream.headers);
+  responseHeaders.delete("content-length");
+  responseHeaders.delete("content-encoding");
+  const location = responseHeaders.get("location");
+  if (location?.startsWith("/")) responseHeaders.set("location", `/petpoint${location}`);
+  if (responseHeaders.get("content-type")?.includes("text/html")) {
+    const html = (await upstream.text()).replace(/\b(href|src|action)="\/(?!petpoint\/)/g, '$1="/petpoint/');
+    return new Response(html, { status: upstream.status, headers: responseHeaders });
+  }
+  return new Response(method === "HEAD" ? null : await upstream.arrayBuffer(), { status: upstream.status, headers: responseHeaders });
+}
+
+app.all("/petpoint", proxyPetPoint);
+app.all("/petpoint/*", proxyPetPoint);
 
 app.get("/", (c) => c.html(publicFile("dashboard.html")));
 app.get("/intake", (c) => c.html(publicFile("intake.html")));
@@ -24,7 +53,7 @@ app.get("/demo-clone.js", (c) => c.body(publicFile("demo-clone.js"), 200, { "Con
 app.get("/api/health", async (c) => c.json({
   ok: true,
   name: "PetConnect",
-  cloneUrl: config.cloneUrl,
+  cloneUrl: "/petpoint",
   slackChannel: config.slackChannel,
   mcp: await mcpStatus(),
 }));
@@ -99,15 +128,19 @@ app.post("/api/demo-clone/dogs/:id/notes", async (c) => {
   }
 });
 
-const server = serve({ fetch: app.fetch, port: config.port }, () => {
-  console.log(`PetConnect running at http://127.0.0.1:${config.port}`);
-  console.log(`MCP callback: ${callbackUrl}`);
-});
+export default app;
 
-for (const signal of ["SIGINT", "SIGTERM"] as const) {
-  process.on(signal, async () => {
-    await closeMcp();
-    server.close();
-    process.exit(0);
+if (!process.env.VERCEL) {
+  const server = serve({ fetch: app.fetch, port: config.port }, () => {
+    console.log(`PetConnect running at http://127.0.0.1:${config.port}`);
+    console.log(`MCP callback: ${callbackUrl}`);
   });
+
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.on(signal, async () => {
+      await closeMcp();
+      server.close();
+      process.exit(0);
+    });
+  }
 }

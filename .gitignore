@@ -9,3 +9,5 @@ output/
 Do not push/
 dogathon-starter/
 *.log
+.vercel
+.env*
