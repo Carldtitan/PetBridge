@@ -1,11 +1,72 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { config } from "./config.js";
 import type { Intake, PetRecord } from "./types.js";
 
 const WIDTH = 1280;
 const HEIGHT = 800;
 const anthropic = new Anthropic({ apiKey: config.anthropicKey });
+
+function demoIsVisible() {
+  return config.computerDemoMode && !config.headless;
+}
+
+async function showDemoCue(page: Page, text: string, selector?: string) {
+  if (!demoIsVisible()) return;
+  await page.evaluate(({ message, targetSelector }) => {
+    let style = document.getElementById("petbridge-demo-style") as HTMLStyleElement | null;
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "petbridge-demo-style";
+      style.textContent = `
+        #petbridge-demo-banner {
+          position: fixed; top: 14px; right: 14px; z-index: 2147483647;
+          max-width: 390px; padding: 12px 16px; border-radius: 10px;
+          background: #17221b; color: #daf36d; border: 1px solid #daf36d;
+          box-shadow: 0 10px 30px rgba(0,0,0,.28); font: 700 14px/1.25 system-ui;
+        }
+        .petbridge-demo-highlight {
+          outline: 4px solid #f2b705 !important; outline-offset: 3px !important;
+          background-color: #fff8c9 !important; transition: all .2s ease !important;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+    document.querySelectorAll(".petbridge-demo-highlight").forEach((node) => node.classList.remove("petbridge-demo-highlight"));
+    let banner = document.getElementById("petbridge-demo-banner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "petbridge-demo-banner";
+      document.body.appendChild(banner);
+    }
+    banner.textContent = message;
+    if (targetSelector) {
+      const visible = Array.from(document.querySelectorAll(targetSelector)).filter((node) => {
+        const element = node as HTMLElement;
+        const box = element.getBoundingClientRect();
+        return box.width > 0 && box.height > 0;
+      }).slice(0, 12);
+      visible.forEach((node) => node.classList.add("petbridge-demo-highlight"));
+      (visible[0] as HTMLElement | undefined)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, { message: text, targetSelector: selector });
+}
+
+async function demoActionPause(page: Page) {
+  if (demoIsVisible()) await page.waitForTimeout(config.computerActionDelayMs);
+}
+
+async function demoTabPause(page: Page) {
+  if (demoIsVisible()) await page.waitForTimeout(config.computerTabPauseMs);
+}
+
+async function finishDemoPhase(page: Page, startedAt: number, text: string) {
+  if (!demoIsVisible()) return;
+  await showDemoCue(page, text);
+  const remaining = config.computerPhaseTargetMs - (Date.now() - startedAt);
+  if (remaining > 0) await page.waitForTimeout(remaining);
+  console.log(`[demo] ${text} in ${((Date.now() - startedAt) / 1000).toFixed(1)}s`);
+}
 
 type ComputerInput = {
   action: string;
@@ -128,7 +189,7 @@ async function runAction(page: Page, input: ComputerInput) {
     case "zoom": return screenshot(page, input.region);
     default: throw new Error(`Unsupported computer action: ${input.action}`);
   }
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(demoIsVisible() ? config.computerActionDelayMs : 250);
   return screenshot(page);
 }
 
@@ -137,7 +198,7 @@ async function launch(): Promise<{ browser: Browser; page: Page }> {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT } });
   const page = await context.newPage();
   await page.goto(config.cloneUrl, { waitUntil: "domcontentloaded", timeout: 30_000 });
-  await page.waitForTimeout(500);
+  await showDemoCue(page, "PetBridge: Opening PetPoint clone");
   await loginIfNeeded(page);
   return { browser, page };
 }
@@ -148,6 +209,22 @@ async function firstVisible(page: Page, selectors: string[]) {
     if (await locator.isVisible().catch(() => false)) return locator;
   }
   return null;
+}
+
+async function submitFormInPlace(button: Locator, expectedText: string) {
+  return button.evaluate(async (node, expected) => {
+    const form = node.closest("form") as HTMLFormElement | null;
+    if (!form) return false;
+    const response = await fetch(form.action, {
+      method: (form.method || "POST").toUpperCase(),
+      body: new FormData(form),
+      credentials: "same-origin",
+      redirect: "follow",
+    });
+    const html = await response.text();
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    return response.ok && parsed.body.innerText.includes(expected);
+  }, expectedText);
 }
 
 async function loginIfNeeded(page: Page) {
@@ -173,15 +250,23 @@ async function openPetIfRecognized(page: Page, petName: string, petId?: string) 
     "input[name*=search i]",
   ]);
   if (!search) return;
+  await showDemoCue(page, `PetBridge: Finding ${petName}`, "input[placeholder*=search i], input[aria-label*=search i], input[name*=search i]");
   await search.fill(petId || petName);
+  await demoActionPause(page);
+  const directResult = page.getByRole("link", { name: petName, exact: true }).first();
+  if (await directResult.isVisible().catch(() => false)) {
+    await showDemoCue(page, `PetBridge: Opening ${petName}'s record`, "table.grid tbody tr");
+    await directResult.click();
+    return;
+  }
   const searchButton = page.getByRole("button", { name: /search|find/i }).first();
   if (await searchButton.isVisible().catch(() => false)) await searchButton.click();
   else await search.press("Enter");
   await page.waitForTimeout(500);
   const result = page.getByText(petName, { exact: true }).first();
   if (await result.isVisible().catch(() => false)) {
+    await showDemoCue(page, `PetBridge: Opening ${petName}'s record`, "a, button, [role=link]");
     await result.click();
-    await page.waitForTimeout(500);
   }
 }
 
@@ -192,17 +277,19 @@ async function openApprovedActivityFormIfRecognized(page: Page) {
       .then((options) => options.some((option) => /add activity/i.test(option)))
       .catch(() => false);
     if (hasActivity) {
+      await showDemoCue(page, "PetBridge: Opening Activity record", 'select[name="care"]');
       await care.selectOption({ label: "Add Activity" });
       await page.waitForLoadState("domcontentloaded").catch(() => {});
-      await page.waitForTimeout(500);
+      await demoTabPause(page);
       console.log("[connector] opened Add Activity");
       return;
     }
   }
   const activity = page.getByRole("link", { name: /^Activity$/i }).first();
   if (await activity.isVisible().catch(() => false)) {
+    await showDemoCue(page, "PetBridge: Opening Activity record", "a");
     await activity.click();
-    await page.waitForTimeout(500);
+    await demoTabPause(page);
   }
 }
 
@@ -287,32 +374,26 @@ async function computerLoop<T>(page: Page, prompt: string, finalTool: typeof rec
 
 async function collectRecordText(page: Page) {
   const start = new URL(page.url());
-  const targets = new Map<string, string>();
-  targets.set("Animal record", start.toString());
-
-  const links = await page.locator("a[href]").evaluateAll((nodes) => nodes.map((node) => ({
-    label: (node.textContent ?? "").trim(),
-    href: (node as HTMLAnchorElement).href,
-  })));
-  for (const link of links) {
-    if (/details|profile|memos|medical|behavior|activity/i.test(`${link.label} ${link.href}`)) {
-      targets.set(link.label || "Record section", link.href);
-    }
-  }
+  const visibleTargets = new Map<string, string>();
+  const backgroundTargets = new Map<string, string>();
   if (/\/animals\/[^/]+/.test(start.pathname)) {
     const base = `${start.origin}${start.pathname}`;
-    targets.set("Details", `${base}?tab=details`);
-    targets.set("Medical", `${base}?tab=details&care=medical`);
-    targets.set("Behavior", `${base}?tab=details&care=behavior`);
-    targets.set("Activity", `${base}?tab=details&care=activity`);
-    targets.set("Memos", `${base}?tab=memos`);
+    visibleTargets.set("animal overview", base);
+    visibleTargets.set("medical history", `${base}?tab=details&care=medical`);
+    backgroundTargets.set("profile and restrictions", `${base}?tab=profile`);
+    backgroundTargets.set("behavior history", `${base}?tab=details&care=behavior`);
+    backgroundTargets.set("activity history", `${base}?tab=details&care=activity`);
+    backgroundTargets.set("memos and recent notes", `${base}?tab=memos`);
+  } else {
+    visibleTargets.set("animal record", start.toString());
   }
 
   const sections: string[] = [];
-  for (const [label, url] of targets) {
+  for (const [label, url] of visibleTargets) {
     try {
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
-      await page.waitForTimeout(200);
+      await showDemoCue(page, `PetBridge: Reading ${label}`, "input:not([type=hidden]), textarea, select, table.grid tbody tr");
+      await demoTabPause(page);
       const text = (await page.locator("body").innerText()).trim();
       const fields = await page.locator("input, textarea, select").evaluateAll((nodes) => nodes.flatMap((node) => {
         const element = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -332,6 +413,45 @@ async function collectRecordText(page: Page) {
       }
     } catch {}
   }
+
+  if (backgroundTargets.size > 0) {
+    await showDemoCue(page, "PetBridge: Checking related history");
+    const hiddenSections = await page.evaluate(async (entries) => Promise.all(entries.map(([label, url]) => new Promise<{ label: string; text: string; fields: string[] }>((resolve) => {
+      const frame = document.createElement("iframe");
+      frame.style.display = "none";
+      const timeout = window.setTimeout(() => {
+        frame.remove();
+        resolve({ label, text: "", fields: [] });
+      }, 10_000);
+      frame.onload = () => {
+        window.clearTimeout(timeout);
+        try {
+          const doc = frame.contentDocument;
+          const text = doc?.body?.innerText?.trim() ?? "";
+          const fields = Array.from(doc?.querySelectorAll("input, textarea, select") ?? []).flatMap((node) => {
+            const element = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+            if (element.tagName === "INPUT" && ["password", "hidden"].includes((element as HTMLInputElement).type)) return [];
+            const value = element.value?.trim();
+            if (!value) return [];
+            const key = element.getAttribute("aria-label") || element.getAttribute("name") || element.getAttribute("placeholder") || element.id || element.tagName.toLowerCase();
+            return [`${key}: ${value}`];
+          });
+          frame.remove();
+          resolve({ label, text, fields });
+        } catch {
+          frame.remove();
+          resolve({ label, text: "", fields: [] });
+        }
+      };
+      frame.src = url;
+      document.body.appendChild(frame);
+    }))), Array.from(backgroundTargets.entries()));
+    for (const { label, text, fields } of hiddenSections) {
+      if (!text) continue;
+      console.log(`[connector] read ${label} in background`);
+      sections.push(`=== ${label} ===\n${text.slice(0, 18_000)}${fields.length ? `\n\nFORM VALUES\n${fields.join("\n")}` : ""}`);
+    }
+  }
   return sections.join("\n\n");
 }
 
@@ -350,16 +470,19 @@ async function extractRecordFromText(text: string, petName: string, petId?: stri
 }
 
 export async function readPetRecord(petName: string, petId?: string): Promise<PetRecord> {
+  const startedAt = Date.now();
   const { browser, page } = await launch();
   try {
     await openPetIfRecognized(page, petName, petId);
     const visibleText = await collectRecordText(page);
+    await finishDemoPhase(page, startedAt, "PetBridge: Record read complete");
     if (visibleText.length > 200 && visibleText.toLowerCase().includes(petName.toLowerCase())) {
+      await browser.close();
       return await extractRecordFromText(visibleText, petName, petId);
     }
     return await computerLoop<PetRecord>(page, `Find the animal named ${JSON.stringify(petName)}${petId ? ` with ID ${JSON.stringify(petId)}` : ""}. Read its current profile, medical information, medication, behavior, diet, restrictions, and recent notes. If the UI has Details, Medical, Behavior Test, Activity, or Memos sections, inspect the relevant sections before finishing. Do not change anything. When finished, call record_pet_data with what is actually visible. Use empty arrays for sections with no visible information.`, recordTool);
   } finally {
-    await browser.close();
+    if (browser.isConnected()) await browser.close();
   }
 }
 
@@ -402,7 +525,9 @@ function fullNarrative(intake: Intake) {
   return lines.join(" ");
 }
 
-async function saveActivity(page: Page, intake: Intake) {
+type PendingWrite = { label: string; completion: Promise<boolean> };
+
+async function saveActivity(page: Page, intake: Intake): Promise<PendingWrite> {
   const date = page.locator('input[name="activity_date"]').first();
   const type = page.locator('select[name="activity_type"], select[name="type"]').first();
   const notes = page.locator('textarea[name="notes"], input[name="notes"], textarea[placeholder*="limping" i], input[placeholder*="limping" i]').first();
@@ -411,19 +536,19 @@ async function saveActivity(page: Page, intake: Intake) {
     throw new Error("The clone's Add Activity form was not found.");
   }
   const note = `Energy: ${intake.energy}. ${intake.additionalNotes || "No additional notes."}`;
+  await showDemoCue(page, "PetBridge: Adding Activity", 'input[name="activity_date"], select[name="activity_type"], textarea[name="notes"]');
+  await demoTabPause(page);
   await date.fill(pacificDate());
   if (await type.isVisible().catch(() => false)) await type.selectOption({ label: activityType(intake) }).catch(async () => type.selectOption({ label: "Other" }));
   await notes.fill(note);
-  await save.click();
-  await page.waitForLoadState("domcontentloaded").catch(() => {});
-  await page.waitForTimeout(350);
-  if (!(await page.locator("body").innerText()).includes(note)) throw new Error("Activity submitted but could not be verified.");
+  await demoActionPause(page);
+  await showDemoCue(page, "PetBridge: Saving Activity", 'button[type="submit"]');
+  return { label: "Activity", completion: submitFormInPlace(save, note) };
 }
 
-async function saveProfileComment(page: Page, intake: Intake) {
-  const current = new URL(page.url());
-  const base = `${current.origin}${current.pathname}`;
-  await page.goto(`${base}?tab=profile`, { waitUntil: "domcontentloaded", timeout: 20_000 });
+async function saveProfileComment(page: Page, intake: Intake): Promise<PendingWrite> {
+  await showDemoCue(page, "PetBridge: Adding Profile Comment", 'input[name="entry_date"], input[name="author"], textarea[name="comment"]');
+  await demoTabPause(page);
   const date = page.locator('input[name="entry_date"], input[name="comment_date"]').first();
   const author = page.locator('input[name="author"], input[placeholder="Your name"]').first();
   const comment = page.locator('textarea[name="comment"], input[name="comment"], textarea[placeholder*="Observed limping" i], input[placeholder*="Observed limping" i]').first();
@@ -435,16 +560,14 @@ async function saveProfileComment(page: Page, intake: Intake) {
   await date.fill(pacificDate());
   await author.fill(intake.volunteerName);
   await comment.fill(narrative);
-  await add.click();
-  await page.waitForLoadState("domcontentloaded").catch(() => {});
-  await page.waitForTimeout(350);
-  if (!(await page.locator("body").innerText()).includes(narrative)) throw new Error("Profile Comment submitted but could not be verified.");
+  await demoActionPause(page);
+  await showDemoCue(page, "PetBridge: Saving Profile Comment", 'button[type="submit"]');
+  return { label: "Profile Comment", completion: submitFormInPlace(add, narrative) };
 }
 
-async function saveVolunteerExam(page: Page, intake: Intake) {
-  const current = new URL(page.url());
-  const base = `${current.origin}${current.pathname}`;
-  await page.goto(`${base}?tab=details&care=medical`, { waitUntil: "domcontentloaded", timeout: 20_000 });
+async function saveVolunteerExam(page: Page, intake: Intake): Promise<PendingWrite> {
+  await showDemoCue(page, "PetBridge: Adding volunteer-reported Exam", 'input[name="exam_date"], select[name="exam_type"], textarea[name="findings"], input[name="vet_tech"]');
+  await demoTabPause(page);
   const date = page.locator('input[name="exam_date"]').first();
   const type = page.locator('select[name="exam_type"]').first();
   const findings = page.locator('textarea[name="findings"], input[name="findings"], textarea[placeholder*="Volunteer-reported" i], input[placeholder*="Volunteer-reported" i]').first();
@@ -459,21 +582,45 @@ async function saveVolunteerExam(page: Page, intake: Intake) {
   await type.selectOption({ label: urgent ? "Emergency" : "Follow-up" });
   await findings.fill(findingText);
   await reporter.fill(intake.volunteerName);
-  await save.click();
-  await page.waitForLoadState("domcontentloaded").catch(() => {});
-  await page.waitForTimeout(350);
-  if (!(await page.locator("body").innerText()).includes(findingText)) throw new Error("Volunteer-reported Exam submitted but could not be verified.");
+  await demoActionPause(page);
+  await showDemoCue(page, "PetBridge: Saving volunteer-reported Exam", 'button[type="submit"]');
+  return { label: "volunteer-reported Exam", completion: submitFormInPlace(save, findingText) };
 }
 
 export async function writeApprovedSubmission(intake: Intake) {
   const { browser, page } = await launch();
   try {
     await openPetIfRecognized(page, intake.petName, intake.petId);
-    await openApprovedActivityFormIfRecognized(page);
-    await saveActivity(page, intake);
-    await saveProfileComment(page, intake);
     const concern = intake.overallRating === "Some concerns" || intake.overallRating === "Urgent";
-    if (concern) await saveVolunteerExam(page, intake);
+    const current = new URL(page.url());
+    if (!/\/animals\/[^/]+/.test(current.pathname)) throw new Error("The animal record did not open in the clone.");
+    const base = `${current.origin}${current.pathname}`;
+    const context = page.context();
+    const profilePage = await context.newPage();
+    const examPage = concern ? await context.newPage() : undefined;
+    await Promise.all([
+      page.goto(`${base}?tab=details&care=activity`, { waitUntil: "domcontentloaded", timeout: 20_000 }),
+      profilePage.goto(`${base}?tab=profile`, { waitUntil: "domcontentloaded", timeout: 20_000 }),
+      examPage?.goto(`${base}?tab=details&care=medical`, { waitUntil: "domcontentloaded", timeout: 20_000 }),
+    ]);
+
+    const writeStartedAt = Date.now();
+    const pending: PendingWrite[] = [];
+    await page.bringToFront();
+    pending.push(await saveActivity(page, intake));
+    await profilePage.bringToFront();
+    pending.push(await saveProfileComment(profilePage, intake));
+    if (examPage) {
+      await examPage.bringToFront();
+      pending.push(await saveVolunteerExam(examPage, intake));
+    }
+    const results = await Promise.all(pending.map(async ({ label, completion }) => ({ label, saved: await completion })));
+    const failed = results.find((result) => !result.saved);
+    if (failed) throw new Error(`${failed.label} submitted but could not be verified.`);
+
+    const finalPage = examPage ?? profilePage;
+    await finalPage.bringToFront();
+    await finishDemoPhase(finalPage, writeStartedAt, "PetBridge: Record update verified");
     const count = concern ? 3 : 2;
     return { success: true, detail: `Created and verified ${count} additive record entries: Activity, Profile Comment${concern ? ", and volunteer-reported Exam" : ""}. No authoritative fields were overwritten.` };
   } finally {

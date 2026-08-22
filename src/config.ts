@@ -18,6 +18,10 @@ export const config = {
   arcadeUserId: required("ARCADE_USER_ID"),
   slackChannel: process.env.SLACK_CHANNEL?.trim() || "shelter-ops",
   headless: process.env.COMPUTER_HEADLESS === "true",
+  computerDemoMode: process.env.COMPUTER_DEMO_MODE !== "false",
+  computerActionDelayMs: Number(process.env.COMPUTER_ACTION_DELAY_MS ?? 700),
+  computerTabPauseMs: Number(process.env.COMPUTER_TAB_PAUSE_MS ?? 500),
+  computerPhaseTargetMs: Number(process.env.COMPUTER_PHASE_TARGET_MS ?? 5000),
   maxComputerSteps: Number(process.env.COMPUTER_MAX_STEPS ?? 36),
 };
 
