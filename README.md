@@ -1,6 +1,6 @@
-# PetBridge
+# PetConnect
 
-PetBridge turns volunteer animal check-ins into safe shelter-record updates.
+PetConnect turns volunteer animal check-ins into safe shelter-record updates.
 
 ## What it does
 
@@ -11,7 +11,7 @@ PetBridge turns volunteer animal check-ins into safe shelter-record updates.
 5. Staff approves or rejects the change on `/`.
 6. After approval, Claude chooses the write order and computer use adds an Activity and Profile Comment. A concern also adds a volunteer-reported Exam.
 
-PetBridge only adds records. It never overwrites core animal or structured profile fields.
+PetConnect only adds records. It never overwrites core animal or structured profile fields.
 
 ## Run
 

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Report } from "./types.js";
 
-const path = join(process.cwd(), ".petbridge", "reports.json");
+const path = join(process.cwd(), ".petconnect", "reports.json");
 let reports: Report[] = [];
 
 if (existsSync(path)) {

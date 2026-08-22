@@ -15,7 +15,7 @@ export type DemoDog = {
   notes: { at: string; author: string; text: string }[];
 };
 
-const path = join(process.cwd(), ".petbridge", "demo-dogs.json");
+const path = join(process.cwd(), ".petconnect", "demo-dogs.json");
 const defaultDogs: DemoDog[] = [
   {
     id: "A0056702800",
@@ -63,7 +63,7 @@ export function getDemoDog(id: string) { return dogs.find((dog) => dog.id === id
 export function addDemoNote(id: string, text: string) {
   const dog = getDemoDog(id);
   if (!dog) throw new Error("Animal not found.");
-  const note = { at: new Date().toISOString(), author: "PetBridge", text: text.trim().slice(0, 3000) };
+  const note = { at: new Date().toISOString(), author: "PetConnect", text: text.trim().slice(0, 3000) };
   dog.notes.unshift(note);
   persist();
   return note;

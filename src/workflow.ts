@@ -93,7 +93,7 @@ function slackAnalysis(report: Report, analysis: Analysis) {
     ? `\n*Conflicts:*\n${analysis.conflicts.map((item) => `• ${item.field}: record says “${item.currentRecord}”; volunteer says “${item.volunteerReport}”`).join("\n")}`
     : "";
   const action = analysis.requiresVetReview ? "*Action:* Veterinary review required before the record changes." : "*Action:* Staff approval required before the record changes.";
-  return `${icon} *PetBridge ${title} — ${report.intake.petName}*\n${analysis.summary}${conflicts}\n${action}\n_Report ${report.id.slice(0, 8)} • ${report.intake.volunteerName}_`;
+  return `${icon} *PetConnect ${title} — ${report.intake.petName}*\n${analysis.summary}${conflicts}\n${action}\n_Report ${report.id.slice(0, 8)} • ${report.intake.volunteerName}_`;
 }
 
 async function processReport(id: string) {
@@ -138,7 +138,7 @@ async function applyApprovedReport(id: string) {
       error: result.success ? undefined : result.detail,
     });
     const icon = result.success ? "✅" : "❌";
-    await sendSlack(`${icon} *PetBridge record update — ${report.intake.petName}*\n${result.detail}\n_Approved by ${report.approval?.reviewer ?? "staff"} • Report ${id.slice(0, 8)}_`).catch(() => {});
+    await sendSlack(`${icon} *PetConnect record update — ${report.intake.petName}*\n${result.detail}\n_Approved by ${report.approval?.reviewer ?? "staff"} • Report ${id.slice(0, 8)}_`).catch(() => {});
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     updateReport(id, { status: "failed", computerUpdate: { success: false, detail, at: new Date().toISOString() }, error: detail });
@@ -153,6 +153,6 @@ export async function rejectReport(id: string, reviewer: string) {
     status: "rejected",
     approval: { decision: "rejected", reviewer: clean(reviewer, 120) || "Shelter staff", at: new Date().toISOString() },
   });
-  await sendSlack(`⛔ *PetBridge update rejected — ${report.intake.petName}*\nNo record was changed.\n_Reviewed by ${updated.approval?.reviewer} • Report ${id.slice(0, 8)}_`).catch(() => {});
+  await sendSlack(`⛔ *PetConnect update rejected — ${report.intake.petName}*\nNo record was changed.\n_Reviewed by ${updated.approval?.reviewer} • Report ${id.slice(0, 8)}_`).catch(() => {});
   return updated;
 }

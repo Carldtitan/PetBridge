@@ -31,7 +31,7 @@ let tools: Awaited<ReturnType<MCPClient["listTools"]>> | null = null;
 const provider = new MCPOAuthClientProvider({
   redirectUrl: callbackUrl,
   clientMetadata: {
-    client_name: "PetBridge",
+    client_name: "PetConnect",
     redirect_uris: [callbackUrl],
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
@@ -40,7 +40,7 @@ const provider = new MCPOAuthClientProvider({
 });
 
 const client = new MCPClient({
-  id: "petbridge-arcade",
+  id: "petconnect-arcade",
   servers: {
     arcade: { url: new URL(config.gatewayUrl), authProvider: provider },
   },
@@ -64,7 +64,7 @@ export async function beginMcpAuth() {
   const clientInformation = await registerClient(asUrl, {
     metadata,
     clientMetadata: {
-      client_name: "PetBridge",
+      client_name: "PetConnect",
       redirect_uris: [callbackUrl],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],

@@ -1,7 +1,7 @@
 .env
 .arcade-oauth.json
 .arcade-gateway
-.petbridge/
+.petconnect/
 node_modules/
 dist/
 output/

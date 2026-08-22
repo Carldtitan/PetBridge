@@ -23,7 +23,7 @@ app.get("/demo-clone.js", (c) => c.body(publicFile("demo-clone.js"), 200, { "Con
 
 app.get("/api/health", async (c) => c.json({
   ok: true,
-  name: "PetBridge",
+  name: "PetConnect",
   cloneUrl: config.cloneUrl,
   slackChannel: config.slackChannel,
   mcp: await mcpStatus(),
@@ -74,7 +74,7 @@ app.post("/api/mcp/authorize", async (c) => {
 app.get("/oauth/callback", async (c) => {
   try {
     await completeMcpAuth(new URL(c.req.url).searchParams);
-    return c.html("<title>PetBridge connected</title><body style='font:18px system-ui;padding:3rem'>PetBridge is connected to Arcade. You can close this tab.</body>");
+    return c.html("<title>PetConnect connected</title><body style='font:18px system-ui;padding:3rem'>PetConnect is connected to Arcade. You can close this tab.</body>");
   } catch (error) {
     return c.html(`<title>Connection failed</title><body style='font:18px system-ui;padding:3rem'>${error instanceof Error ? error.message : String(error)}</body>`, 400);
   }
@@ -100,7 +100,7 @@ app.post("/api/demo-clone/dogs/:id/notes", async (c) => {
 });
 
 const server = serve({ fetch: app.fetch, port: config.port }, () => {
-  console.log(`PetBridge running at http://127.0.0.1:${config.port}`);
+  console.log(`PetConnect running at http://127.0.0.1:${config.port}`);
   console.log(`MCP callback: ${callbackUrl}`);
 });
 

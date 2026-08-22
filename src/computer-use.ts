@@ -14,29 +14,29 @@ function demoIsVisible() {
 async function showDemoCue(page: Page, text: string, selector?: string) {
   if (!demoIsVisible()) return;
   await page.evaluate(({ message, targetSelector }) => {
-    let style = document.getElementById("petbridge-demo-style") as HTMLStyleElement | null;
+    let style = document.getElementById("petconnect-demo-style") as HTMLStyleElement | null;
     if (!style) {
       style = document.createElement("style");
-      style.id = "petbridge-demo-style";
+      style.id = "petconnect-demo-style";
       style.textContent = `
-        #petbridge-demo-banner {
+        #petconnect-demo-banner {
           position: fixed; top: 14px; right: 14px; z-index: 2147483647;
           max-width: 390px; padding: 12px 16px; border-radius: 10px;
           background: #17221b; color: #daf36d; border: 1px solid #daf36d;
           box-shadow: 0 10px 30px rgba(0,0,0,.28); font: 700 14px/1.25 system-ui;
         }
-        .petbridge-demo-highlight {
+        .petconnect-demo-highlight {
           outline: 4px solid #f2b705 !important; outline-offset: 3px !important;
           background-color: #fff8c9 !important; transition: all .2s ease !important;
         }
       `;
       document.head.appendChild(style);
     }
-    document.querySelectorAll(".petbridge-demo-highlight").forEach((node) => node.classList.remove("petbridge-demo-highlight"));
-    let banner = document.getElementById("petbridge-demo-banner");
+    document.querySelectorAll(".petconnect-demo-highlight").forEach((node) => node.classList.remove("petconnect-demo-highlight"));
+    let banner = document.getElementById("petconnect-demo-banner");
     if (!banner) {
       banner = document.createElement("div");
-      banner.id = "petbridge-demo-banner";
+      banner.id = "petconnect-demo-banner";
       document.body.appendChild(banner);
     }
     banner.textContent = message;
@@ -46,7 +46,7 @@ async function showDemoCue(page: Page, text: string, selector?: string) {
         const box = element.getBoundingClientRect();
         return box.width > 0 && box.height > 0;
       }).slice(0, 12);
-      visible.forEach((node) => node.classList.add("petbridge-demo-highlight"));
+      visible.forEach((node) => node.classList.add("petconnect-demo-highlight"));
       (visible[0] as HTMLElement | undefined)?.scrollIntoView({ block: "center", behavior: "smooth" });
     }
   }, { message: text, targetSelector: selector });
@@ -238,7 +238,7 @@ async function launch(): Promise<{ browser: Browser; page: Page }> {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT } });
   const page = await context.newPage();
   await page.goto(config.cloneUrl, { waitUntil: "domcontentloaded", timeout: 30_000 });
-  await showDemoCue(page, "PetBridge: Opening PetPoint clone");
+  await showDemoCue(page, "PetConnect: Opening PetPoint clone");
   await loginIfNeeded(page);
   return { browser, page };
 }
@@ -290,12 +290,12 @@ async function openPetIfRecognized(page: Page, petName: string, petId?: string) 
     "input[name*=search i]",
   ]);
   if (!search) return;
-  await showDemoCue(page, `PetBridge: Finding ${petName}`, "input[placeholder*=search i], input[aria-label*=search i], input[name*=search i]");
+  await showDemoCue(page, `PetConnect: Finding ${petName}`, "input[placeholder*=search i], input[aria-label*=search i], input[name*=search i]");
   await search.fill(petId || petName);
   await demoActionPause(page);
   const directResult = page.getByRole("link", { name: petName, exact: true }).first();
   if (await directResult.isVisible().catch(() => false)) {
-    await showDemoCue(page, `PetBridge: Opening ${petName}'s record`, "table.grid tbody tr");
+    await showDemoCue(page, `PetConnect: Opening ${petName}'s record`, "table.grid tbody tr");
     await directResult.click();
     return;
   }
@@ -305,7 +305,7 @@ async function openPetIfRecognized(page: Page, petName: string, petId?: string) 
   await page.waitForTimeout(500);
   const result = page.getByText(petName, { exact: true }).first();
   if (await result.isVisible().catch(() => false)) {
-    await showDemoCue(page, `PetBridge: Opening ${petName}'s record`, "a, button, [role=link]");
+    await showDemoCue(page, `PetConnect: Opening ${petName}'s record`, "a, button, [role=link]");
     await result.click();
   }
 }
@@ -317,7 +317,7 @@ async function openApprovedActivityFormIfRecognized(page: Page) {
       .then((options) => options.some((option) => /add activity/i.test(option)))
       .catch(() => false);
     if (hasActivity) {
-      await showDemoCue(page, "PetBridge: Opening Activity record", 'select[name="care"]');
+      await showDemoCue(page, "PetConnect: Opening Activity record", 'select[name="care"]');
       await care.selectOption({ label: "Add Activity" });
       await page.waitForLoadState("domcontentloaded").catch(() => {});
       await demoTabPause(page);
@@ -327,7 +327,7 @@ async function openApprovedActivityFormIfRecognized(page: Page) {
   }
   const activity = page.getByRole("link", { name: /^Activity$/i }).first();
   if (await activity.isVisible().catch(() => false)) {
-    await showDemoCue(page, "PetBridge: Opening Activity record", "a");
+    await showDemoCue(page, "PetConnect: Opening Activity record", "a");
     await activity.click();
     await demoTabPause(page);
   }
@@ -431,9 +431,9 @@ async function collectRecordText(page: Page, reportContext: string) {
 
   let chosen = Array.from(allTargets.keys()).slice(0, 2);
   if (allTargets.size > 2) {
-    await showDemoCue(page, "PetBridge: Claude is planning its record route");
+    await showDemoCue(page, "PetConnect: Claude is planning its record route");
     chosen = await chooseAgentOrder("read", Array.from(allTargets.keys()), reportContext);
-    await showDemoCue(page, `PetBridge: Claude chose ${chosen.join(" → ")}`);
+    await showDemoCue(page, `PetConnect: Claude chose ${chosen.join(" → ")}`);
     await demoTabPause(page);
   }
   for (const [label, url] of allTargets) {
@@ -444,7 +444,7 @@ async function collectRecordText(page: Page, reportContext: string) {
   for (const [label, url] of visibleTargets) {
     try {
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
-      await showDemoCue(page, `PetBridge: Reading ${label}`, "input:not([type=hidden]), textarea, select, table.grid tbody tr");
+      await showDemoCue(page, `PetConnect: Reading ${label}`, "input:not([type=hidden]), textarea, select, table.grid tbody tr");
       await demoTabPause(page);
       const text = (await page.locator("body").innerText()).trim();
       const fields = await page.locator("input, textarea, select").evaluateAll((nodes) => nodes.flatMap((node) => {
@@ -467,7 +467,7 @@ async function collectRecordText(page: Page, reportContext: string) {
   }
 
   if (backgroundTargets.size > 0) {
-    await showDemoCue(page, "PetBridge: Checking related history");
+    await showDemoCue(page, "PetConnect: Checking related history");
     const hiddenSections = await page.evaluate(async (entries) => Promise.all(entries.map(([label, url]) => new Promise<{ label: string; text: string; fields: string[] }>((resolve) => {
       const frame = document.createElement("iframe");
       frame.style.display = "none";
@@ -527,7 +527,7 @@ export async function readPetRecord(petName: string, petId?: string, reportConte
   try {
     await openPetIfRecognized(page, petName, petId);
     const visibleText = await collectRecordText(page, reportContext);
-    await finishDemoPhase(page, startedAt, "PetBridge: Record read complete");
+    await finishDemoPhase(page, startedAt, "PetConnect: Record read complete");
     if (visibleText.length > 200 && visibleText.toLowerCase().includes(petName.toLowerCase())) {
       await browser.close();
       return await extractRecordFromText(visibleText, petName, petId);
@@ -588,18 +588,18 @@ async function saveActivity(page: Page, intake: Intake): Promise<PendingWrite> {
     throw new Error("The clone's Add Activity form was not found.");
   }
   const note = `Energy: ${intake.energy}. ${intake.additionalNotes || "No additional notes."}`;
-  await showDemoCue(page, "PetBridge: Adding Activity", 'input[name="activity_date"], select[name="activity_type"], textarea[name="notes"]');
+  await showDemoCue(page, "PetConnect: Adding Activity", 'input[name="activity_date"], select[name="activity_type"], textarea[name="notes"]');
   await demoTabPause(page);
   await date.fill(pacificDate());
   if (await type.isVisible().catch(() => false)) await type.selectOption({ label: activityType(intake) }).catch(async () => type.selectOption({ label: "Other" }));
   await notes.fill(note);
   await demoActionPause(page);
-  await showDemoCue(page, "PetBridge: Saving Activity", 'button[type="submit"]');
+  await showDemoCue(page, "PetConnect: Saving Activity", 'button[type="submit"]');
   return { label: "Activity", completion: submitFormInPlace(save, note) };
 }
 
 async function saveProfileComment(page: Page, intake: Intake): Promise<PendingWrite> {
-  await showDemoCue(page, "PetBridge: Adding Profile Comment", 'input[name="entry_date"], input[name="author"], textarea[name="comment"]');
+  await showDemoCue(page, "PetConnect: Adding Profile Comment", 'input[name="entry_date"], input[name="author"], textarea[name="comment"]');
   await demoTabPause(page);
   const date = page.locator('input[name="entry_date"], input[name="comment_date"]').first();
   const author = page.locator('input[name="author"], input[placeholder="Your name"]').first();
@@ -613,12 +613,12 @@ async function saveProfileComment(page: Page, intake: Intake): Promise<PendingWr
   await author.fill(intake.volunteerName);
   await comment.fill(narrative);
   await demoActionPause(page);
-  await showDemoCue(page, "PetBridge: Saving Profile Comment", 'button[type="submit"]');
+  await showDemoCue(page, "PetConnect: Saving Profile Comment", 'button[type="submit"]');
   return { label: "Profile Comment", completion: submitFormInPlace(add, narrative) };
 }
 
 async function saveVolunteerExam(page: Page, intake: Intake): Promise<PendingWrite> {
-  await showDemoCue(page, "PetBridge: Adding volunteer-reported Exam", 'input[name="exam_date"], select[name="exam_type"], textarea[name="findings"], input[name="vet_tech"]');
+  await showDemoCue(page, "PetConnect: Adding volunteer-reported Exam", 'input[name="exam_date"], select[name="exam_type"], textarea[name="findings"], input[name="vet_tech"]');
   await demoTabPause(page);
   const date = page.locator('input[name="exam_date"]').first();
   const type = page.locator('select[name="exam_type"]').first();
@@ -635,7 +635,7 @@ async function saveVolunteerExam(page: Page, intake: Intake): Promise<PendingWri
   await findings.fill(findingText);
   await reporter.fill(intake.volunteerName);
   await demoActionPause(page);
-  await showDemoCue(page, "PetBridge: Saving volunteer-reported Exam", 'button[type="submit"]');
+  await showDemoCue(page, "PetConnect: Saving volunteer-reported Exam", 'button[type="submit"]');
   return { label: "volunteer-reported Exam", completion: submitFormInPlace(save, findingText) };
 }
 
@@ -664,9 +664,9 @@ export async function writeApprovedSubmission(intake: Intake) {
 
     const writeStartedAt = Date.now();
     await page.bringToFront();
-    await showDemoCue(page, "PetBridge: Claude is planning the approved write order");
+    await showDemoCue(page, "PetConnect: Claude is planning the approved write order");
     const order = await chooseAgentOrder("write", Array.from(tasks.keys()), intake.reportText);
-    await showDemoCue(page, `PetBridge: Claude chose ${order.join(" → ")}`);
+    await showDemoCue(page, `PetConnect: Claude chose ${order.join(" → ")}`);
     await demoTabPause(page);
     const pending: PendingWrite[] = [];
     let finalPage = profilePage;
@@ -682,7 +682,7 @@ export async function writeApprovedSubmission(intake: Intake) {
     if (failed) throw new Error(`${failed.label} submitted but could not be verified.`);
 
     await finalPage.bringToFront();
-    await finishDemoPhase(finalPage, writeStartedAt, "PetBridge: Record update verified");
+    await finishDemoPhase(finalPage, writeStartedAt, "PetConnect: Record update verified");
     const count = concern ? 3 : 2;
     return { success: true, detail: `Created and verified ${count} additive record entries: Activity, Profile Comment${concern ? ", and volunteer-reported Exam" : ""}. No authoritative fields were overwritten.` };
   } finally {
