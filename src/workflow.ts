@@ -100,7 +100,7 @@ async function processReport(id: string) {
   try {
     const report = getReport(id);
     if (!report) return;
-    const currentRecord = await readPetRecord(report.intake.petName, report.intake.petId);
+    const currentRecord = await readPetRecord(report.intake.petName, report.intake.petId, report.intake.reportText);
     updateReport(id, { currentRecord, status: "analyzing" });
     const analysis = await analyzeReport(report.intake, currentRecord);
     const updated = updateReport(id, { analysis, status: "awaiting_review" });

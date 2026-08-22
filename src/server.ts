@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { callbackUrl, config } from "./config.js";
+import { listClonePets } from "./clone-pets.js";
 import { addDemoNote, getDemoDog, listDemoDogs } from "./demo-clone.js";
 import { beginMcpAuth, closeMcp, completeMcpAuth, mcpStatus, slackConnection } from "./mcp.js";
 import { getReport, listReports } from "./store.js";
@@ -29,6 +30,10 @@ app.get("/api/health", async (c) => c.json({
 }));
 
 app.get("/api/reports", (c) => c.json({ reports: listReports() }));
+app.get("/api/pets", async (c) => {
+  try { return c.json({ pets: await listClonePets() }); }
+  catch (error) { return c.json({ pets: [], error: error instanceof Error ? error.message : String(error) }); }
+});
 app.get("/api/reports/:id", (c) => {
   const report = getReport(c.req.param("id"));
   return report ? c.json(report) : c.json({ error: "Report not found." }, 404);

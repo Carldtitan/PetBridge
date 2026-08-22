@@ -124,6 +124,46 @@ const finishTool = {
   },
 } as const;
 
+async function chooseAgentOrder(kind: "read" | "write", choices: string[], context: string) {
+  const toolName = kind === "read" ? "choose_record_sections" : "choose_write_order";
+  const tool = {
+    name: toolName,
+    description: kind === "read"
+      ? "Choose the two PetPoint sections the browser should visibly inspect."
+      : "Choose the order in which the browser should create the approved additive records.",
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        order: { type: "array", items: { type: "string", enum: choices }, minItems: kind === "read" ? 2 : choices.length, maxItems: kind === "read" ? 2 : choices.length },
+        reason: { type: "string" },
+      },
+      required: ["order", "reason"],
+    },
+  } as const;
+  try {
+    const response = await anthropic.messages.create({
+      model: config.computerModel,
+      max_tokens: 500,
+      system: kind === "read"
+        ? "You plan a short computer-use route through a legacy shelter record. Choose exactly two visible sections that best match this volunteer report. Other sections will still be read in the background. Do not always use the same order when several routes are equally useful."
+        : "You plan the visible order for approved, additive record writes in a legacy shelter system. Return every available write exactly once. Choose the order from the report context; do not use a fixed order.",
+      tools: [tool] as never,
+      tool_choice: { type: "tool", name: toolName },
+      messages: [{ role: "user", content: `AVAILABLE\n${choices.join("\n")}\n\nCONTEXT\n${context}` }],
+    });
+    const block = response.content.find((item) => item.type === "tool_use" && item.name === toolName);
+    if (!block || block.type !== "tool_use") throw new Error("Claude did not return a browser plan.");
+    const proposed = (block.input as { order?: string[] }).order ?? [];
+    const valid = proposed.filter((item, index) => choices.includes(item) && proposed.indexOf(item) === index);
+    if (kind === "read") return [...valid, ...choices.filter((item) => !valid.includes(item))].slice(0, 2);
+    return [...valid, ...choices.filter((item) => !valid.includes(item))];
+  } catch (error) {
+    console.warn(`[computer] Claude ${kind} plan failed; using safe fallback: ${error instanceof Error ? error.message : String(error)}`);
+    return kind === "read" ? choices.slice(0, 2) : choices;
+  }
+}
+
 async function screenshot(page: Page, region?: [number, number, number, number]) {
   const clip = region ? {
     x: Math.max(0, region[0]),
@@ -372,20 +412,32 @@ async function computerLoop<T>(page: Page, prompt: string, finalTool: typeof rec
   throw new Error(`Computer-use agent exceeded ${config.maxComputerSteps} steps.`);
 }
 
-async function collectRecordText(page: Page) {
+async function collectRecordText(page: Page, reportContext: string) {
   const start = new URL(page.url());
+  const allTargets = new Map<string, string>();
   const visibleTargets = new Map<string, string>();
   const backgroundTargets = new Map<string, string>();
   if (/\/animals\/[^/]+/.test(start.pathname)) {
     const base = `${start.origin}${start.pathname}`;
-    visibleTargets.set("animal overview", base);
-    visibleTargets.set("medical history", `${base}?tab=details&care=medical`);
-    backgroundTargets.set("profile and restrictions", `${base}?tab=profile`);
-    backgroundTargets.set("behavior history", `${base}?tab=details&care=behavior`);
-    backgroundTargets.set("activity history", `${base}?tab=details&care=activity`);
-    backgroundTargets.set("memos and recent notes", `${base}?tab=memos`);
+    allTargets.set("animal overview", base);
+    allTargets.set("profile and restrictions", `${base}?tab=profile`);
+    allTargets.set("medical history", `${base}?tab=details&care=medical`);
+    allTargets.set("behavior history", `${base}?tab=details&care=behavior`);
+    allTargets.set("activity history", `${base}?tab=details&care=activity`);
+    allTargets.set("memos and recent notes", `${base}?tab=memos`);
   } else {
-    visibleTargets.set("animal record", start.toString());
+    allTargets.set("animal record", start.toString());
+  }
+
+  let chosen = Array.from(allTargets.keys()).slice(0, 2);
+  if (allTargets.size > 2) {
+    await showDemoCue(page, "PetBridge: Claude is planning its record route");
+    chosen = await chooseAgentOrder("read", Array.from(allTargets.keys()), reportContext);
+    await showDemoCue(page, `PetBridge: Claude chose ${chosen.join(" → ")}`);
+    await demoTabPause(page);
+  }
+  for (const [label, url] of allTargets) {
+    (chosen.includes(label) ? visibleTargets : backgroundTargets).set(label, url);
   }
 
   const sections: string[] = [];
@@ -469,12 +521,12 @@ async function extractRecordFromText(text: string, petName: string, petId?: stri
   return block.input as PetRecord;
 }
 
-export async function readPetRecord(petName: string, petId?: string): Promise<PetRecord> {
+export async function readPetRecord(petName: string, petId?: string, reportContext = "General volunteer check-in"): Promise<PetRecord> {
   const startedAt = Date.now();
   const { browser, page } = await launch();
   try {
     await openPetIfRecognized(page, petName, petId);
-    const visibleText = await collectRecordText(page);
+    const visibleText = await collectRecordText(page, reportContext);
     await finishDemoPhase(page, startedAt, "PetBridge: Record read complete");
     if (visibleText.length > 200 && visibleText.toLowerCase().includes(petName.toLowerCase())) {
       await browser.close();
@@ -604,21 +656,31 @@ export async function writeApprovedSubmission(intake: Intake) {
       examPage?.goto(`${base}?tab=details&care=medical`, { waitUntil: "domcontentloaded", timeout: 20_000 }),
     ]);
 
+    const tasks = new Map<string, { page: Page; run: () => Promise<PendingWrite> }>([
+      ["Activity", { page, run: () => saveActivity(page, intake) }],
+      ["Profile Comment", { page: profilePage, run: () => saveProfileComment(profilePage, intake) }],
+    ]);
+    if (examPage) tasks.set("volunteer-reported Exam", { page: examPage, run: () => saveVolunteerExam(examPage, intake) });
+
     const writeStartedAt = Date.now();
-    const pending: PendingWrite[] = [];
     await page.bringToFront();
-    pending.push(await saveActivity(page, intake));
-    await profilePage.bringToFront();
-    pending.push(await saveProfileComment(profilePage, intake));
-    if (examPage) {
-      await examPage.bringToFront();
-      pending.push(await saveVolunteerExam(examPage, intake));
+    await showDemoCue(page, "PetBridge: Claude is planning the approved write order");
+    const order = await chooseAgentOrder("write", Array.from(tasks.keys()), intake.reportText);
+    await showDemoCue(page, `PetBridge: Claude chose ${order.join(" → ")}`);
+    await demoTabPause(page);
+    const pending: PendingWrite[] = [];
+    let finalPage = profilePage;
+    for (const label of order) {
+      const task = tasks.get(label);
+      if (!task) continue;
+      finalPage = task.page;
+      await task.page.bringToFront();
+      pending.push(await task.run());
     }
     const results = await Promise.all(pending.map(async ({ label, completion }) => ({ label, saved: await completion })));
     const failed = results.find((result) => !result.saved);
     if (failed) throw new Error(`${failed.label} submitted but could not be verified.`);
 
-    const finalPage = examPage ?? profilePage;
     await finalPage.bringToFront();
     await finishDemoPhase(finalPage, writeStartedAt, "PetBridge: Record update verified");
     const count = concern ? 3 : 2;

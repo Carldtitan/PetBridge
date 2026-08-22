@@ -21,7 +21,7 @@ export const config = {
   computerDemoMode: process.env.COMPUTER_DEMO_MODE !== "false",
   computerActionDelayMs: Number(process.env.COMPUTER_ACTION_DELAY_MS ?? 700),
   computerTabPauseMs: Number(process.env.COMPUTER_TAB_PAUSE_MS ?? 500),
-  computerPhaseTargetMs: Number(process.env.COMPUTER_PHASE_TARGET_MS ?? 5000),
+  computerPhaseTargetMs: Number(process.env.COMPUTER_PHASE_TARGET_MS ?? 12000),
   maxComputerSteps: Number(process.env.COMPUTER_MAX_STEPS ?? 36),
 };
 
