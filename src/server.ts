@@ -13,6 +13,7 @@ import { approveReport, normalizeIntake, rejectReport, startReport } from "./wor
 
 const app = new Hono();
 const publicFile = (name: string) => readFileSync(join(process.cwd(), "public", name), "utf8");
+const publicAsset = (name: string) => readFileSync(join(process.cwd(), "public", name));
 
 app.get("/", (c) => c.html(publicFile("dashboard.html")));
 app.get("/intake", (c) => c.html(publicFile("intake.html")));
@@ -22,6 +23,8 @@ app.get("/styles.css", (c) => c.body(publicFile("styles.css"), 200, { "Content-T
 app.get("/dashboard.js", (c) => c.body(publicFile("dashboard.js"), 200, { "Content-Type": "text/javascript; charset=utf-8" }));
 app.get("/intake.js", (c) => c.body(publicFile("intake.js"), 200, { "Content-Type": "text/javascript; charset=utf-8" }));
 app.get("/foster.js", (c) => c.body(publicFile("foster.js"), 200, { "Content-Type": "text/javascript; charset=utf-8" }));
+app.get("/fonts/newsreader-latin-400.woff2", (c) => c.body(publicAsset("fonts/newsreader-latin-400.woff2") as never, 200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }));
+app.get("/fonts/newsreader-latin-600.woff2", (c) => c.body(publicAsset("fonts/newsreader-latin-600.woff2") as never, 200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }));
 app.get("/demo-clone", (c) => c.html(publicFile("demo-clone.html")));
 app.get("/demo-clone.js", (c) => c.body(publicFile("demo-clone.js"), 200, { "Content-Type": "text/javascript; charset=utf-8" }));
 
@@ -29,14 +32,15 @@ app.get("/api/health", async (c) => c.json({
   ok: true,
   name: "PetConnect",
   cloneUrl: config.cloneUrl,
+  petPointDemoMode: config.petPointDemoMode,
   slackChannel: config.slackChannel,
   mcp: await mcpStatus(),
 }));
 
 app.get("/api/reports", (c) => c.json({ reports: listReports() }));
 app.get("/api/pets", async (c) => {
-  try { return c.json({ pets: await listClonePets() }); }
-  catch (error) { return c.json({ pets: [], error: error instanceof Error ? error.message : String(error) }); }
+  try { return c.json({ pets: await listClonePets(), demo: config.petPointDemoMode }); }
+  catch (error) { return c.json({ pets: [], demo: config.petPointDemoMode, error: error instanceof Error ? error.message : String(error) }); }
 });
 app.post("/api/chat", async (c) => {
   try {

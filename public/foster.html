@@ -8,6 +8,14 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="foster-page">
+  <!--
+  THESIS: Care begins with the current shelter record, made usable at the moment a foster needs it.
+  OWN-WORLD: Extend PetConnect's warm-paper, deep-green, and lime identity through a calm two-pane care desk with authored line icons and Newsreader display type.
+  STORY: Select animal → ask care question → see record freshness change → receive guidance, escalation, and source time.
+  FIRST VIEWPORT: Animal selection, PetPoint provenance, human/emergency boundaries, conversation, and composer remain immediately legible at the intended breakpoint.
+  FORM: Established-world local extension; desktop care desk and explicit mobile handoff. Concept seed key: not applicable by the local-extension rule.
+  FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+  -->
   <div class="foster-shell">
     <header class="foster-top">
       <a class="brand" href="/foster" aria-label="PetConnect foster care companion">
@@ -29,6 +37,10 @@
           <select id="pet-select" class="pet-select" disabled>
             <option>Loading animals…</option>
           </select>
+          <div id="pet-load-error" class="pet-load-error" hidden>
+            <span>Animal list unavailable. Retry, or contact your foster coordinator.</span>
+            <button id="retry-pets" type="button">Retry</button>
+          </div>
         </div>
 
         <section class="record-pulse" aria-live="polite">
@@ -36,7 +48,7 @@
             <span class="source-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5C4 5.57 7.58 4 12 4s8 1.57 8 3.5S16.42 11 12 11 4 9.43 4 7.5Z"/><path d="M4 7.5v4c0 1.93 3.58 3.5 8 3.5s8-1.57 8-3.5v-4M4 11.5v4C4 17.43 7.58 19 12 19s8-1.57 8-3.5v-4"/></svg>
             </span>
-            <div><strong>PetPoint record</strong><span id="source-state">Not checked yet</span></div>
+            <div><strong id="source-title">PetPoint record</strong><span id="source-state">Not checked yet</span></div>
             <span id="source-dot" class="source-dot"></span>
           </div>
           <button id="refresh-record" class="record-refresh" type="button" disabled>
@@ -77,7 +89,7 @@
 
         <form id="chat-form" class="chat-composer">
           <label class="sr-only" for="question">Ask a care question</label>
-          <textarea id="question" rows="1" maxlength="2000" placeholder="Ask about food, medication, behavior, routines…" disabled></textarea>
+          <textarea id="question" rows="1" maxlength="2000" placeholder="Ask a care question…" disabled></textarea>
           <button id="send-question" type="submit" disabled aria-label="Send question">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 14-7-4.5 14-2.7-5.3L5 12Z"/><path d="m11.8 13.7 3.4-3.4"/></svg>
           </button>

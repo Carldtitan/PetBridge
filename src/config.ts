@@ -13,6 +13,7 @@ export const config = {
   cloneUrl: required("CLONE_URL"),
   cloneUsername: required("CLONE_USERNAME"),
   clonePassword: required("CLONE_PASSWORD"),
+  petPointDemoMode: process.env.PETPOINT_DEMO_MODE !== "false",
   gatewayUrl: required("ARCADE_GATEWAY_URL"),
   arcadeKey: required("ARCADE_API_KEY"),
   arcadeUserId: required("ARCADE_USER_ID"),

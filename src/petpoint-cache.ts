@@ -49,6 +49,7 @@ function sourceFor(entry: CacheEntry, mode: PetRecordSource["mode"], warning?: s
   const fetchedMs = new Date(entry.fetchedAt).getTime();
   return {
     system: "PetPoint",
+    demo: config.petPointDemoMode,
     mode,
     fetchedAt: entry.fetchedAt,
     ageMs: Math.max(0, Date.now() - fetchedMs),

@@ -51,6 +51,7 @@ export type FosterAnswer = {
 
 export type PetRecordSource = {
   system: "PetPoint";
+  demo: boolean;
   mode: "live" | "cache" | "stale_cache";
   fetchedAt: string;
   ageMs: number;

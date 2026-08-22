@@ -5,10 +5,13 @@ const sendButton = byId("send-question");
 const refreshButton = byId("refresh-record");
 const messages = byId("messages");
 const sourceState = byId("source-state");
+const sourceTitle = byId("source-title");
 const sourceDot = byId("source-dot");
 const chatPet = byId("chat-pet");
 const conversations = new Map();
 let busy = false;
+let currentSource = null;
+let demoMode = false;
 
 function selectedPet() {
   const option = petSelect.selectedOptions[0];
@@ -32,7 +35,8 @@ function relativeTime(timestamp) {
   return `${hours} hour${hours === 1 ? "" : "s"} ago`;
 }
 
-function updateSource(source) {
+function renderSource(source) {
+  sourceTitle.textContent = demoMode || source?.demo ? "PetPoint demo record" : "PetPoint record";
   sourceDot.className = "source-dot";
   if (!source) {
     sourceState.textContent = "Not checked yet";
@@ -42,6 +46,17 @@ function updateSource(source) {
   else if (source.mode === "cache") sourceState.textContent = `Current cache · checked ${relativeTime(source.fetchedAt)}`;
   else sourceState.textContent = `Older copy · checked ${relativeTime(source.fetchedAt)}`;
   sourceDot.classList.add(source.mode === "stale_cache" ? "warn" : "ready");
+}
+
+function updateSource(source) {
+  currentSource = source;
+  renderSource(source);
+}
+
+function showSourceCheck() {
+  currentSource = null;
+  sourceState.textContent = "Checking record freshness…";
+  sourceDot.className = "source-dot working";
 }
 
 function appendMessage(role, content, meta = {}) {
@@ -83,7 +98,8 @@ function appendMessage(role, content, meta = {}) {
   if (meta.source) {
     const source = document.createElement("div");
     source.className = "answer-source";
-    const mode = meta.source.mode === "live" ? "Live PetPoint check" : meta.source.mode === "cache" ? "Current PetPoint cache" : "Stale PetPoint fallback";
+    const product = meta.source.demo ? "PetPoint demo" : "PetPoint";
+    const mode = meta.source.mode === "live" ? `Live ${product} check` : meta.source.mode === "cache" ? `Current ${product} cache` : `Stale ${product} fallback`;
     source.textContent = `${mode} · ${relativeTime(meta.source.fetchedAt)}`;
     body.append(source);
     if (meta.source.warning) {
@@ -147,6 +163,7 @@ async function ask(text) {
   appendMessage("user", cleanQuestion);
   question.value = "";
   setBusy(true);
+  showSourceCheck();
   const thinking = appendThinking();
 
   try {
@@ -164,6 +181,8 @@ async function ask(text) {
     updateSource(data.source);
   } catch (error) {
     thinking.remove();
+    sourceState.textContent = "Record check failed — try again";
+    sourceDot.className = "source-dot warn";
     appendMessage("assistant", `${error.message} Please try again, or contact your foster coordinator if the question is time-sensitive.`, { escalation: "shelter", escalationReason: "The shelter record could not be checked." });
   } finally {
     setBusy(false);
@@ -175,8 +194,7 @@ async function refreshRecord() {
   const pet = selectedPet();
   if (!pet || busy) return;
   setBusy(true);
-  sourceState.textContent = "Opening PetPoint…";
-  sourceDot.className = "source-dot working";
+  showSourceCheck();
   try {
     const response = await fetch("/api/pet-records/refresh", {
       method: "POST",
@@ -197,9 +215,15 @@ async function refreshRecord() {
 }
 
 async function loadPets() {
+  const errorState = byId("pet-load-error");
+  errorState.hidden = true;
+  petSelect.disabled = true;
+  petSelect.replaceChildren(new Option("Loading animals…", ""));
   try {
     const data = await fetch("/api/pets").then((response) => response.json());
     if (!data.pets?.length) throw new Error(data.error || "No animals were found.");
+    demoMode = data.demo === true;
+    renderSource(currentSource);
     petSelect.replaceChildren(new Option("Choose an animal", ""));
     for (const pet of data.pets) {
       const option = new Option(`${pet.petName} · ${pet.petId}`, pet.petId);
@@ -209,6 +233,7 @@ async function loadPets() {
     petSelect.disabled = false;
   } catch (error) {
     petSelect.replaceChildren(new Option("Animals unavailable", ""));
+    errorState.hidden = false;
     toast(error.message);
   }
 }
@@ -220,7 +245,11 @@ byId("chat-form").addEventListener("submit", (event) => {
 petSelect.addEventListener("change", () => {
   setBusy(false);
   resetConversation();
-  question.focus();
+  if (selectedPet() && window.matchMedia("(max-width: 720px)").matches) {
+    window.setTimeout(() => document.querySelector(".chat-surface").scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  } else {
+    question.focus();
+  }
 });
 question.addEventListener("input", () => {
   question.style.height = "auto";
@@ -234,11 +263,16 @@ question.addEventListener("keydown", (event) => {
   }
 });
 refreshButton.addEventListener("click", () => void refreshRecord());
+byId("retry-pets").addEventListener("click", () => void loadPets());
 document.querySelectorAll("[data-question]").forEach((button) => button.addEventListener("click", () => {
   if (!selectedPet()) return toast("Choose the animal staying with you first.");
   question.value = button.dataset.question;
   question.dispatchEvent(new Event("input"));
+  if (window.matchMedia("(max-width: 720px)").matches) document.querySelector(".chat-surface").scrollIntoView({ behavior: "smooth", block: "start" });
   question.focus();
 }));
 
 void loadPets();
+window.setInterval(() => {
+  if (currentSource) renderSource(currentSource);
+}, 15_000);
