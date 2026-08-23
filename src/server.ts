@@ -11,7 +11,7 @@ import { approveReport, normalizeIntake, rejectReport, startReport } from "./wor
 
 const app = new Hono();
 const publicFile = (name: string) => readFileSync(join(process.cwd(), "public", name), "utf8");
-const petPointLocalUrl = process.env.PETPOINT_LOCAL_URL?.trim() || "http://127.0.0.1:5000";
+const petPointLocalUrl = process.env.PETPOINT_LOCAL_URL?.trim() || config.cloneUrl;
 
 async function proxyPetPoint(c: Context) {
   const incoming = new URL(c.req.url);
