@@ -1,0 +1,6 @@
+cloudflared.exe
+shelter.db
+*.log
+*_pid.txt
+__pycache__/
+*.pyc
